@@ -773,7 +773,8 @@ const earnedAt=(start,k)=>accMonths(start,P(k))*POR_MES;
    Lo que no alcanza ni con eso es sin goce. */
 function splitPaid(days,free,start){start=null;const now=0;let used=0;
   return [...days].sort((a,b)=>a.k.localeCompare(b.k)).map(d=>{const v=dv(d.p),cap=free+(start?earnedAt(start,d.k)-now:0);
-    const paid=Math.max(0,Math.min(v,cap-used)),nowPaid=Math.max(0,Math.min(paid,free-used));used+=paid;return{...d,unpaid:v-paid,adv:paid-nowPaid}})}
+    /* Se permite saldo negativo: lo que no alcanza queda como días adelantados (con goce), no como sin goce */
+    const paid=v,nowPaid=Math.max(0,Math.min(paid,free-used));used+=paid;return{...d,unpaid:0,adv:paid-nowPaid}})}
 const advOf=r=>r.days.reduce((s,d)=>s+(+d.adv||0),0);
 /* Fecha en que una persona con saldo negativo (días adelantados) vuelve a quedar en 0 */
 function coverDate(p,deficit){return K(monthiv(p.start,accMonths(p.start)+Math.ceil(deficit/POR_MES)))}
@@ -1355,15 +1356,15 @@ function renderPick(){
   const el=document.getElementById('pick');if(!el)return;
   const u=me(),b=bal(u.id),boss=who(u.boss);
   const days=[...V.sel].map(([k,p])=>({k,p})).sort((a,c)=>a.k.localeCompare(c.k));
-  if(!days.length){el.innerHTML=`<h2>Pedir vacaciones</h2><p class="muted small" style="margin:0">Elige los días en el calendario. Luego puedes cambiar cualquier día a medio día: mañana (8 a 12) o tarde (1 a 5).</p><p class="note">Puedes pedir hasta ${dias(Math.max(0,b.free))}.</p>`;return}
-  const t=total(days),sp=splitPaid(days,b.free,u.start),unpaid=sp.reduce((a,d)=>a+d.unpaid,0),adv=sp.reduce((a,d)=>a+d.adv,0),after=Math.max(0,b.free)-(t-unpaid);
+  if(!days.length){el.innerHTML=`<h2>Pedir vacaciones</h2><p class="muted small" style="margin:0">Elige los días en el calendario. Luego puedes cambiar cualquier día a medio día: mañana (8 a 12) o tarde (1 a 5).</p><p class="note">${b.free>0?`Tienes ${dias(b.free)} disponibles. Si pides más, tu saldo queda en negativo (días adelantados).`:'No tienes días disponibles. Lo que pidas queda como días adelantados y tu saldo en negativo.'}</p>`;return}
+  const t=total(days),sp=splitPaid(days,b.free,u.start),unpaid=sp.reduce((a,d)=>a+d.unpaid,0),adv=sp.reduce((a,d)=>a+d.adv,0),after=b.free-(t-unpaid);
   const upd=sp.filter(d=>d.unpaid>0);
   el.innerHTML=`<div class="bar" style="margin:0"><h2 style="margin:0">Pedir vacaciones</h2><button class="lnk" data-act="clear">Quitar todo</button></div>
   <ul class="pick">${sp.map(d=>`<li><span class="d">${fD(d.k)}${d.k<TK?' <span class="tagx past">ya pasó</span>':''}${d.adv?` <span class="tagx adv">${d.adv<dv(d.p)?'½ ':''}adelantado</span>`:''}${d.unpaid?` <span class="tagx">${d.unpaid<dv(d.p)?'½ ':''}sin goce</span>`:''}</span><div class="seg" role="radiogroup">${PARTS.map(([v,l])=>`<button type="button" role="radio" aria-checked="${v===d.p}" data-part="${d.k}" data-v="${v}">${l}</button>`).join('')}</div><button class="x" data-act="rm" data-k="${d.k}" aria-label="Quitar">×</button></li>`).join('')}</ul>
   ${(()=>{const pd=days.filter(d=>d.k<TK);return pd.length?`<p class="warn soft past"><strong>${pd.length===1?'Elegiste un día que ya pasó':`Elegiste ${pd.length} días que ya pasaron`}:</strong> ${pd.map(d=>fD(d.k)).join(', ')}. Úsalo solo para registrar vacaciones que ya tomaste. Tu jefatura y RH verán que ${pd.length===1?'es un día pasado':'son días pasados'}.</p>`:''})()}
   <div class="sum"><span>Total</span><strong>${dias(t)}</strong></div>
-  <div class="sum" style="margin:0;padding-top:0;border:0"><span>Te quedarían</span><strong>${dias(after)}</strong></div>
-  ${adv?`<p class="warn soft adv"><strong>${dias(adv)} por adelantado.</strong> Hoy no te alcanzan, pero los vas a ganar antes de esas fechas. Quedas al día el ${fD(coverDate(u,-after))}. Tu jefatura y RH lo verán en la solicitud y en el correo.</p>`:''}
+  <div class="sum" style="margin:0;padding-top:0;border:0"><span>Te quedarían</span><strong ${after<0?'class="neg"':''}>${dias(after)}</strong></div>
+  ${adv?`<p class="warn soft adv"><strong>${dias(adv)} por adelantado.</strong> Hoy no te alcanzan, así que tu saldo quedaría en ${num(after)}. Quedas al día el ${fD(coverDate(u,-after))}. Tu jefatura y RH lo verán en la solicitud y en el correo.</p>`:''}
   ${unpaid?`<p class="warn soft">${b.free>0?`Solo te alcanzan ${dias(b.free)}${b.pending?` (tienes ${dias(b.pending)} en aprobación)`:''}.`:'No te quedan días disponibles.'} ${upd.length===1?'El siguiente día contará':'Los siguientes '+dias(unpaid)+' contarán'} como <strong>vacaciones sin goce de salario</strong>: ${upd.map(d=>fD(d.k)+(d.unpaid<dv(d.p)?' (medio día)':'')).join(', ')}.</p>`:''}
   <label class="f" style="margin-top:4px"><span>Nota para tu jefatura (opcional)</span><input id="vnote" value="${esc(V.vnote)}" placeholder="Ej.: viaje familiar"></label>
   <button class="btn primary wide" data-act="sendVac">${unpaid?'Enviar con días sin goce':'Enviar solicitud'}</button>
@@ -1558,7 +1559,7 @@ function vAprob(){
   const u=me(),q=queue(),rc=toConfirm(),team=S.people.filter(p=>p.boss===u.id);
   const row=x=>{const e=who(x.emp),isV=x.id[0]==='V';if(x.id[0]==='E')return espAprobRow(x,e);
     const det=isV?`${summ(x.days)}. Tiene ${dias(bal(e.id).avail)}.`:`${fD(x.k)}, ${fT(x.start)} a ${fT(x.start+x.hours)} (${x.motive}). Repone ${repTxt(x)}`;
-    const extra=(x.status==='rh'&&e.boss?` Aprobado por ${esc(who(e.boss)?.name)}.`:'')+(isV&&advOf(x)?` <span class="tagx adv">${dias(advOf(x))} por adelantado (los gana antes de esas fechas)</span>`:'')+(isV&&x.unpaid?` <span class="tagx">Incluye ${dias(x.unpaid)} sin goce de salario</span>`:'');
+    const extra=(x.status==='rh'&&e.boss?` Aprobado por ${esc(who(e.boss)?.name)}.`:'')+(isV&&advOf(x)?` <span class="tagx adv">${dias(advOf(x))} por adelantado (su saldo queda en negativo)</span>`:'')+(isV&&x.unpaid?` <span class="tagx">Incluye ${dias(x.unpaid)} sin goce de salario</span>`:'');
     const cl=isV?clashes(x):[];
     const acts=`<a class="btn sm primary" href="${CONFIG.teamsAprobaciones}" target="_blank" rel="noopener">Abrir en Teams</a>`,_old=V.rejecting===x.id?`<input id="why" placeholder="Motivo (opcional)"><button class="btn sm" data-act="noCancel">Volver</button><button class="btn sm danger" data-act="noOk" data-id="${x.id}">Rechazar</button>`
       :`<button class="btn sm" data-act="no" data-id="${x.id}">Rechazar</button><button class="btn sm primary" data-act="yes" data-id="${x.id}">Aprobar</button>`;
@@ -1713,7 +1714,7 @@ function sendVac(){
   const days=sp.map(d=>d.adv?{k:d.k,p:d.p,adv:d.adv}:{k:d.k,p:d.p});
   const unpaid=sp.reduce((a,d)=>a+d.unpaid,0),adv=sp.reduce((a,d)=>a+d.adv,0);
   const to=u.boss?(who(u.boss)?.name||'tu jefatura'):'RH';
-  act(async()=>{const b=bal(u.id),rest=b.avail-(total(days)-unpaid),advMsg=adv?`${dias(adv)} por adelantado: hoy no le alcanzan, pero los gana antes de esas fechas. Queda al día el ${fD(coverDate(u,-rest))}`:'';
+  act(async()=>{const b=bal(u.id),rest=b.avail-(total(days)-unpaid),advMsg=adv?`${dias(adv)} por adelantado: hoy no le alcanzan y su saldo queda en ${num(rest)}. Queda al día el ${fD(coverDate(u,-rest))}`:'';
     const past=days.filter(d=>d.k<TK),pastMsg=past.length?`${past.length===1?'Incluye un día que ya pasó':`Incluye ${past.length} días que ya pasaron`}: ${past.map(d=>fD(d.k)).join(', ')}`:'';
     const det=[`Días: ${summ(days)} (${dias(total(days))})`,pastMsg?`⚠ ${pastMsg}`:'',advMsg?`⚠ ${advMsg}`:'',unpaid?`Incluye ${dias(unpaid)} sin goce de salario`:'',`Saldo restante: ${dias(rest)}`,V.vnote.trim()?`Nota: ${esc(V.vnote.trim())}`:''].filter(Boolean).join('<br>');
     const facts=[['Días',summ(days)],['Total',dias(total(days))],['Días pasados',pastMsg],['Adelantados',advMsg],['Sin goce',unpaid?dias(unpaid):''],['Saldo actual',dias(b.avail)],['Saldo restante',dias(rest)],['Nota',V.vnote.trim()]],cl=teamClash(u,days.map(d=>d.k));
