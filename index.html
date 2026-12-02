@@ -908,7 +908,7 @@ function vPolMine(){
   return `<h2 class="ph2">Pendientes de leer</h2>${pend.length?`<div class="pcards">${pend.map(({p,st})=>`<div class="pcard"><div class="pc-main"><h3>${esc(p.title)}</h3>${p.desc?`<p>${esc(p.desc)}</p>`:''}
       <div class="pbar"><i style="width:${st.read/p.parts*100}%"></i></div><small>${st.read?(st.read>=p.parts?'Solo falta confirmar que la leíste':`Vas en la parte ${st.read+1} de ${p.parts}`):`${p.parts} ${p.parts===1?'parte':'partes'} · ${p.pages} páginas · unos ${Math.max(1,Math.ceil(p.pages*p.secs/60))} min`}</small></div>
       <button class="btn primary" data-act="polRead" data-id="${p.id}">${st.read?'Continuar':'Empezar a leer'}</button></div>`).join('')}</div>`:'<p class="empty">No tienes políticas pendientes. ¡Estás al día!</p>'}
-  <h2 class="ph2" style="margin-top:30px">Ya leídas</h2><ul class="rows">${done.map(({p,st})=>`<li><div class="main"><strong>${esc(p.title)}</strong><p>Leída y aceptada el ${dtF(st.at)}</p></div><span class="pill ok">Leída</span></li>`).join('')||'<li><p class="empty">Todavía no has leído ninguna.</p></li>'}</ul>`;
+  <h2 class="ph2" style="margin-top:30px">Ya leídas</h2><ul class="rows">${done.map(({p,st})=>`<li><div class="main"><strong>${esc(p.title)}</strong><p>Leída y aceptada el ${dtF(st.at)}</p></div><button class="btn sm" data-act="polView" data-id="${p.id}">Ver documento</button><span class="pill ok">Leída</span></li>`).join('')||'<li><p class="empty">Todavía no has leído ninguna.</p></li>'}</ul>`;
 }
 function vPolAdmin(){
   if(V.polNew)return vPolNew();
@@ -954,6 +954,10 @@ async function polBytes(p){await G.drivesReady;const it=await gx('GET',`/drives/
 async function polDoc(p){if(G.pdf?.id===p.id)return G.pdf.doc;await loadPDFJS();const doc=await pdfjsLib.getDocument({data:new Uint8Array(await polBytes(p))}).promise;G.pdf={id:p.id,doc};return doc}
 function vReader(){
   const r=V.read,p=(S.pols||[]).find(x=>x.id===r.id),u=me();if(!p){V.read=null;return vPol()}
+  /* Consulta de una política ya leída: el documento completo, sin tiempo ni partes, y no se registra nada */
+  if(r.review)return `<div class="rhead"><button class="lnk" data-act="polExit">‹ Volver</button><span class="pill ok">Consulta</span></div><h2 class="ph2" style="margin:8px 0 6px">${esc(p.title)}</h2>
+    <p class="small muted" style="margin:0 0 10px">Ya la leíste. Aquí puedes consultarla cuando quieras, sin tiempo mínimo.</p>
+    <div class="pdfv" id="pdfv" oncontextmenu="return false">${Array.from({length:p.pages||1},(_,i)=>`<div class="pg" data-pg="${i+1}"><span>Cargando página ${i+1}…</span></div>`).join('')}</div>`;
   const doneSet=r.test?r.tdone:polState(p,u.id).parts,nums=[...Array(p.parts)].map((_,i)=>i+1),allDone=nums.every(n=>doneSet.has(n));
   if(!r.part||doneSet.has(r.part))r.part=allDone?0:nums.find(n=>!doneSet.has(n));
   const steps=`<ol class="rsteps" aria-label="Avance de lectura">${nums.map(n=>`<li class="${doneSet.has(n)?'done':''} ${r.part===n?'cur':''}"><span>${n}</span></li>`).join('')}<li class="fin ${r.part===0?'cur':''}"><span>✓</span></li></ol>`;
@@ -976,6 +980,15 @@ function readerStop(){clearInterval(G.rtimer);G.robs?.disconnect();document.body
 async function readerMount(){
   const r=V.read;readerStop();if(!r)return;document.body.classList.add('reading');
   const box=document.getElementById('pdfv');if(!box)return;
+  if(r.review){const p=S.pols.find(x=>x.id===r.id);
+    try{const doc=await polDoc(p);
+      for(let n=1;n<=doc.numPages;n++){if(V.read!==r||!document.body.contains(box))return;
+        let h=box.querySelector(`[data-pg="${n}"]`);if(!h){h=document.createElement('div');h.className='pg';h.dataset.pg=n;box.appendChild(h)}
+        const page=await doc.getPage(n),w=box.clientWidth||800,v1=page.getViewport({scale:1}),dpr=Math.min(window.devicePixelRatio||1,2),vp=page.getViewport({scale:w/v1.width*dpr});
+        const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.setAttribute('role','img');c.setAttribute('aria-label',`Página ${n}`);
+        await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;h.innerHTML='';h.appendChild(c)}
+    }catch(e){console.error(e);box.innerHTML=`<p class="empty">No se pudo abrir el PDF: ${esc(e.message||e)}</p>`}
+    return}
   const p=S.pols.find(x=>x.id===r.id),[a,b]=polRanges(p)[r.part-1];
   if(r.tPart!==r.part){r.tPart=r.part;r.left=r.need;r.end=false}
   updReader();
@@ -1963,6 +1976,7 @@ document.addEventListener('click',e=>{
     case'polOpen':V.polDet=id;V.polF='all';render();window.scrollTo({top:0});break;
     case'polBack':V.polDet=null;render();break;
     case'polRead':V.read={id,test:false};render();window.scrollTo({top:0});break;
+    case'polView':V.read={id,review:true};render();window.scrollTo({top:0});break;
     case'polTest':V.read={id,test:true,tdone:new Set()};render();window.scrollTo({top:0});break;
     case'polExit':V.read=null;render();break;
     case'polSkip':if(V.read){V.read.left=0;V.read.end=true;updReader()}break;
