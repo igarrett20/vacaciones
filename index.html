@@ -183,21 +183,58 @@ h2{font-size:17px;margin:0 0 12px}
 .hhero span{color:var(--muted);font-size:14px}.hhero h1{font-size:34px;margin:2px 0 4px}.hhero p{margin:0;color:var(--muted);font-size:16px}
 .hhero .btn{display:inline-flex;align-items:center;gap:7px}
 .hsec{font-size:19px;margin:34px 0 14px;letter-spacing:-.01em}
-.car{position:relative;border-radius:22px;overflow:hidden;min-height:300px;background:var(--brand);isolation:isolate}
-.slide{position:absolute;inset:0;display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--c) 55%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000) 100%)}
-.slide.on{opacity:1;visibility:visible;position:relative;min-height:300px}
-.slide .sbg{position:absolute;inset:0;background:center/cover no-repeat;z-index:-1}
-.slide.hasimg::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,25,32,.78) 0%,rgba(10,25,32,.45) 55%,rgba(10,25,32,.1) 100%);z-index:0}
-.slide .sin{position:relative;z-index:1;padding:40px 48px 54px;max-width:680px;color:#fff}
-.slide .chip{color:#fff;cursor:default;display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:999px;backdrop-filter:blur(4px)}
-.slide h2{font-size:32px;line-height:1.15;margin:12px 0 10px;letter-spacing:-.02em;color:#fff}
-.slide p{margin:0 0 18px;font-size:16px;line-height:1.55;color:rgba(255,255,255,.92)}
-.slide .btn.primary{background:#fff;color:var(--c);border-color:#fff}.slide .btn.primary:hover{background:#F1F5F6}
-.carr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px)}
-.carr:hover{background:rgba(255,255,255,.35)}.carr.l{left:14px}.carr.r{right:14px}
-.dots{position:absolute;left:48px;bottom:20px;display:flex;gap:7px;z-index:2}
-.dot{width:9px;height:9px;border-radius:9px;border:0;padding:0;background:rgba(255,255,255,.45);cursor:pointer;transition:width .3s}
-.dot[aria-current="true"]{width:26px;background:#fff}
+/* Carrusel con profundidad: la caja del centro y, a los lados, un pedazo de las otras */
+.car{position:relative;margin:0 -8px}
+.ctrack{position:relative;aspect-ratio:3.25;perspective:1600px;overflow:hidden;padding:0}
+.car.one .ctrack{aspect-ratio:2.6}
+.slide{position:absolute;top:4%;bottom:4%;left:13%;width:74%;border-radius:20px;overflow:hidden;color:#fff;
+  background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--c) 55%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000) 100%);
+  box-shadow:0 14px 34px rgba(20,40,50,.20);opacity:0;transform:scale(.7);pointer-events:none;z-index:0;
+  transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .6s,filter .6s}
+.car.one .slide{left:1%;width:98%}
+.slide.on{opacity:1;transform:none;z-index:3;pointer-events:auto}
+.slide.prev,.slide.next{opacity:.7;z-index:2;pointer-events:auto;cursor:pointer;filter:saturate(.75) brightness(.92)}
+.slide.prev{transform:translateX(-63%) scale(.8) rotateY(16deg)}
+.slide.next{transform:translateX(63%) scale(.8) rotateY(-16deg)}
+.slide.prev:hover,.slide.next:hover{opacity:.9}
+.slide.prev *,.slide.next *{pointer-events:none}
+.slide .sph{position:absolute;inset:0;overflow:hidden;background:#0E2730}
+.slide .sph img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+.slide .sin{position:absolute;inset:0;z-index:1;display:flex;align-items:flex-end;padding:clamp(16px,5cqi,44px);container-type:inline-size}
+.slide.hasimg.lay-fondo .sin{background:linear-gradient(90deg,rgba(10,25,32,.82) 0%,rgba(10,25,32,.5) 50%,rgba(10,25,32,.05) 100%)}
+.slide.lay-izq .sph{left:var(--w)}.slide.lay-der .sph{right:var(--w)}
+.slide.lay-izq .sin,.slide.lay-der .sin{width:var(--w);align-items:center;padding:clamp(10px,9cqi,34px);background:radial-gradient(130% 120% at 0% 0%,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 75%,#000) 100%)}
+.slide.lay-izq .sin{right:auto}.slide.lay-der .sin{left:auto}
+.sinx{max-width:640px;min-width:0}
+.schip{display:inline-block;font-size:clamp(9.5px,2.4cqi,12px);font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+.slide .schip{color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4)}
+.slide h2{font-size:clamp(15px,6.4cqi,32px);line-height:1.15;margin:.45em 0 .35em;letter-spacing:-.02em;color:#fff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.slide p{margin:0 0 1em;font-size:clamp(11.5px,3.2cqi,16px);line-height:1.5;color:rgba(255,255,255,.93);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.slide .btn.primary{background:#fff;color:var(--c);border-color:#fff;font-size:clamp(11.5px,3cqi,14px);padding:.55em 1.1em}.slide .btn.primary:hover{background:#F1F5F6}
+.carc{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px}
+.carb{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-strong);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.carb:hover{border-color:var(--brand);color:var(--brand)}
+.dots{display:flex;gap:7px}
+.dot{width:9px;height:9px;border-radius:9px;border:0;padding:0;background:var(--line-strong);cursor:pointer;transition:width .3s,background .3s}
+.dot[aria-current="true"]{width:26px;background:var(--brand)}
+/* Editor del muro */
+.mform{max-width:none}.mform h2{margin-bottom:14px}.macts{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:26px;align-items:start}
+.mprev{position:relative;aspect-ratio:2.4;container-type:inline-size}
+.mprev .slide{position:absolute;inset:0;left:0;width:100%;top:0;bottom:0;transition:none}
+.mprev .sph{cursor:grab;touch-action:none}.mprev .sph.drag{cursor:grabbing}
+.mprev .slide.lay-fondo .sin{pointer-events:none}.mprev .slide .btn{pointer-events:none}
+.mfmt{display:grid;gap:4px}.mfmt.off{opacity:.45;pointer-events:none}
+.mfmt .seg{flex-wrap:wrap}
+.mrng{display:grid;grid-template-columns:120px 1fr 48px;align-items:center;gap:10px;font-size:13px;font-weight:600;margin:4px 0}
+.mrng input{padding:0;border:0;accent-color:var(--brand)}.mrng b{font-weight:600;color:var(--muted);text-align:right}
+.mrng.off{display:none}
+.chk2{display:flex;gap:9px;align-items:center;font-size:14px;margin:0 0 10px;cursor:pointer}.chk2 input{width:17px;height:17px;accent-color:var(--brand);padding:0}
+.mthumb{width:64px;height:44px;border-radius:8px;background:var(--sunk) center/cover no-repeat;flex:none;border:1px solid var(--line)}
+.mthumb.none{display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
+@media (max-width:900px){.mgrid{grid-template-columns:1fr}}
+@media (max-width:720px){.ctrack{aspect-ratio:1.35}.car.one .ctrack{aspect-ratio:1.4}.slide{left:7%;width:86%}.slide.prev{transform:translateX(-68%) scale(.84) rotateY(14deg)}.slide.next{transform:translateX(68%) scale(.84) rotateY(-14deg)}
+  .slide.lay-izq .sph,.slide.lay-der .sph{left:0;right:0}.slide.lay-izq .sin,.slide.lay-der .sin{width:auto;left:0;right:0;align-items:flex-end;padding:20px;background:linear-gradient(0deg,rgba(10,25,32,.85) 0%,rgba(10,25,32,.35) 60%,transparent 100%)}}
 .hmods{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
 .hmod{appearance:none;text-align:left;font:inherit;color:inherit;min-height:200px;padding:24px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 8%,#fff) 0%,#fff 55%);display:flex;flex-direction:column;gap:14px;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s,border-color .15s}
 .hmod::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:color-mix(in srgb,var(--c) 9%,transparent)}
@@ -209,9 +246,9 @@ h2{font-size:17px;margin:0 0 12px}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
 .wcard{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;display:flex;flex-direction:column;border-top:4px solid var(--c)}
 .wcard.imp{box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent)}
-.wcard .wimg{aspect-ratio:16/9;background:var(--sunk) center/cover no-repeat}
+.wcard .wimg{aspect-ratio:16/9;background:var(--sunk);overflow:hidden}.wcard .wimg img{width:100%;height:100%;object-fit:cover;display:block}
 .wcard .wb{padding:18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
-.wcard .chip{border:0;cursor:default;align-self:flex-start;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);padding:2px 9px;border-radius:999px}
+.wcard .schip{align-self:flex-start;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);padding:2px 9px;border-radius:999px}
 .wcard h3{margin:0;font-size:18px;letter-spacing:-.01em}.wcard p{margin:0;color:#3B4A53;font-size:14.5px;line-height:1.55}
 .wcard .wf{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
@@ -219,11 +256,6 @@ h2{font-size:17px;margin:0 0 12px}
 .vtile .vi{width:52px;height:52px;border-radius:50%;display:inline-grid;place-items:center;background:#8A4F9E;color:#fff;font-weight:700;font-size:22px}
 .vtile .vimg{width:64px;height:64px;border-radius:50%;margin:0 auto;background:var(--sunk) center/cover no-repeat}
 .vtile h3{margin:12px 0 6px;font-size:17px}.vtile p{margin:0;font-size:14px;color:#4B5A63;line-height:1.5}
-.mform{max-width:760px}.mform h2{margin-bottom:14px}.macts{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
-.chk2{display:flex;gap:9px;align-items:center;font-size:14px;margin:0 0 10px;cursor:pointer}.chk2 input{width:17px;height:17px;accent-color:var(--brand)}
-.mcur{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.mthumb{width:64px;height:44px;border-radius:8px;background:var(--sunk) center/cover no-repeat;flex:none;border:1px solid var(--line)}
-.mthumb.none{display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
 .otools{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.otools input{max-width:300px}
 body.wide main{max-width:1440px}
 .orgw{display:grid;grid-template-columns:250px minmax(0,1fr);gap:26px;align-items:start}
@@ -267,7 +299,7 @@ body.wide main{max-width:1440px}
 @media (max-width:760px){.orgw{grid-template-columns:1fr;gap:14px}.oside{position:static;max-height:none}
   .otree2{--g:12px;overflow:visible}.otree2 li{flex-direction:column;width:100%}.otree2 li>ul{margin-top:14px;width:calc(100% - 2*var(--g))}
   .otree2 li>ul::before{display:none}.otree2 li li:first-child::after{top:-14px}.odept{width:100%}}
-@media (max-width:720px){.hhero h1{font-size:28px}.car,.slide.on{min-height:340px}.slide .sin{padding:28px 24px 50px}.slide h2{font-size:24px}.dots{left:24px}.carr{display:none}.hmods,.wgrid{grid-template-columns:1fr}.hmod{min-height:0}}
+@media (max-width:720px){.hhero h1{font-size:28px}.hmods,.wgrid{grid-template-columns:1fr}.hmod{min-height:0}}
 /* Tables */
 .tbl{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -629,7 +661,7 @@ async function gx(method,path,body){
   return j;
 }
 /* Crea en SharePoint las columnas nuevas que falten. Solo lo intenta RH (necesita poder administrar las listas). */
-const NEW_COLS={solicitudes:[{name:'TipoEspecial',text:{}},{name:'Parentesco',text:{}}],permisos:[{name:'FechaReposicion2',dateTime:{format:'dateOnly'}},{name:'HoraReposicion2',text:{}}],reposiciones:[{name:'Bloque',number:{}}],
+const NEW_COLS={muro:[{name:'Formato',text:{}}],solicitudes:[{name:'TipoEspecial',text:{}},{name:'Parentesco',text:{}}],permisos:[{name:'FechaReposicion2',dateTime:{format:'dateOnly'}},{name:'HoraReposicion2',text:{}}],reposiciones:[{name:'Bloque',number:{}}],
   politicas:[{name:'Excluidos',text:{allowMultipleLines:true}}],capacitaciones:[{name:'Excluidos',text:{allowMultipleLines:true}}]};
 /* Listas que la página crea sola si no existen (las de políticas y capacitaciones se agregan en sus partes) */
 const NEW_LISTS={reposiciones:{name:'Reposiciones',columns:[{name:'PermisoId',number:{}},{name:'Bloque',number:{}}]},
@@ -639,7 +671,7 @@ const NEW_LISTS={reposiciones:{name:'Reposiciones',columns:[{name:'PermisoId',nu
   claves:{name:'ClavesExamen',columns:[{name:'CapacitacionId',number:{}},{name:'Ronda',number:{}},{name:'Clave',text:{allowMultipleLines:true}}]},
   avance:{name:'AvanceCapacitaciones',columns:[{name:'CapacitacionId',number:{}},{name:'Ronda',number:{}},{name:'Tipo',text:{}},{name:'Respuestas',text:{allowMultipleLines:true}},{name:'Nota',number:{}},{name:'Aprobado',boolean:{}},{name:'Calificado',boolean:{}}]},
   politicas:{name:'Politicas',columns:[{name:'Descripcion',text:{allowMultipleLines:true}},{name:'ArchivoId',text:{}},{name:'ArchivoNombre',text:{}},{name:'Paginas',number:{}},{name:'Partes',number:{}},{name:'SegundosPagina',number:{}},{name:'Estado',text:{}},{name:'FechaInicio',dateTime:{}},{name:'Excluidos',text:{allowMultipleLines:true}}]},
-  muro:{name:'Muro',columns:[{name:'Tipo',text:{}},{name:'Texto',text:{allowMultipleLines:true}},{name:'Enlace',text:{}},{name:'TextoEnlace',text:{}},{name:'ImagenId',text:{}},{name:'ImagenNombre',text:{}},{name:'Carrusel',boolean:{}},{name:'Importante',boolean:{}},{name:'Desde',dateTime:{}},{name:'Hasta',dateTime:{}},{name:'Orden',number:{}},{name:'Estado',text:{}}]},
+  muro:{name:'Muro',columns:[{name:'Formato',text:{}},{name:'Tipo',text:{}},{name:'Texto',text:{allowMultipleLines:true}},{name:'Enlace',text:{}},{name:'TextoEnlace',text:{}},{name:'ImagenId',text:{}},{name:'ImagenNombre',text:{}},{name:'Carrusel',boolean:{}},{name:'Importante',boolean:{}},{name:'Desde',dateTime:{}},{name:'Hasta',dateTime:{}},{name:'Orden',number:{}},{name:'Estado',text:{}}]},
   muroimg:{name:'Muro imagenes',library:true,drive:'muroDrive',columns:[]},
   lecturas:{name:'LecturasPoliticas',columns:[{name:'PoliticaId',number:{}},{name:'Parte',number:{}},{name:'Segundos',number:{}}]}};
 /* Fija una lista en el menú de la izquierda del sitio (Quick Launch). Usa el permiso de SharePoint AllSites.Manage. */
@@ -713,7 +745,7 @@ async function connect(){
   for(const [key,d] of Object.entries(NEW_LISTS)){const r=ls.find(l=>lc(l.displayName)===lc(d.name));if(r)G.listIds[key]=r.id}
   /* Columnas opcionales (Personal: Empresa, NumeroEmpleado, UnidadOperativa; Permisos: reposición en dos partes) — todo a la vez */
   const colsOf=async key=>{if(!G.listIds[key])return new Set();try{return new Set((await gx('GET',`/sites/${G.siteId}/lists/${G.listIds[key]}/columns?$select=name&$top=200`)).value.map(c=>c.name))}catch(e){return new Set()}};
-  const ck=['permisos','reposiciones','politicas','capacitaciones','solicitudes'],cs=await Promise.all([colsOf('personal'),...ck.map(colsOf)]);
+  const ck=['permisos','reposiciones','politicas','capacitaciones','solicitudes','muro'],cs=await Promise.all([colsOf('personal'),...ck.map(colsOf)]);
   G.pcols=cs[0];G.cols={};ck.forEach((k,i)=>G.cols[k]=cs[i+1]);G.permCols=G.cols.permisos;G.repCols=G.cols.reposiciones;
   /* Bibliotecas de políticas y capacitaciones: se buscan por detrás, solo se usan al abrir un PDF o un video */
   G.drivesReady=Promise.all(Object.entries(NEW_LISTS).filter(([k,d])=>d.library&&G.listIds[k]).map(async([k,d])=>{try{G[d.drive]=(await gx('GET',`/sites/${G.siteId}/lists/${G.listIds[k]}/drive?$select=id`)).id}catch(e){console.warn('Biblioteca',d.name,e)}}));
@@ -931,7 +963,7 @@ function render(){
   const pc=polPendCount()+capPendCount(),SW=`<div class="secsw ${prev?'ico':''}" role="group" aria-label="Sección">${SECS.map(([id,l])=>`<button type="button" data-sec="${id}" aria-pressed="${V.sec===id}">${prev?svgI(id,16):''}${l}${id==='pol'&&pc?`<b>${pc}</b>`:''}</button>`).join('')}</div>`;
   if(V.sec==='home'){app.innerHTML=vHome();carMount();muroPaint();return}
   if(V.sec==='org'){app.innerHTML=`<h1>Organigrama</h1>${SW}${vOrg()}`;return}
-  if(V.sec==='muro'){app.innerHTML=`<h1>Muro de inicio</h1>${SW}${vMuro()}`;muroPaint();return}
+  if(V.sec==='muro'){app.innerHTML=`<h1>Muro de inicio</h1>${SW}${vMuro()}`;mPrevUpd();muroPaint();return}
   if(V.sec==='dash'){app.innerHTML=`<h1>Hola, ${esc(firstName(u.name))}</h1><p class="welcome">${cap(fD(TK))}. Así está el personal hoy.</p>${SW}${vPanel()}`;return}
   if(V.sec==='pol'){app.innerHTML=V.read||V.cap?vPol():`<h1>Hola, ${esc(firstName(u.name))}</h1>${SW}${vPol()}`;if(V.read)readerMount();if(V.cap)capMount();return}
   app.innerHTML=`<h1>Hola, ${esc(firstName(u.name))}</h1>${SW}
@@ -971,49 +1003,58 @@ const svgI=(k,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="
 const nl=t=>esc(t).replace(/\n/g,'<br>');
 const safeUrl=u=>{u=String(u||'').trim();if(!u)return'';if(/^(https?:|mailto:)/i.test(u))return u;if(/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(u))return 'https://'+u;return''};
 function muroParse(items){return (items||[]).map(i=>{const f=i.fields;return{id:'M'+i.id,spId:i.id,title:f.Title||'',tipo:MURO_T[f.Tipo]?f.Tipo:'comunicado',text:f.Texto||'',link:f.Enlace||'',linkTxt:f.TextoEnlace||'',
-  img:f.ImagenId||'',imgName:f.ImagenNombre||'',car:f.Carrusel===true,imp:f.Importante===true,from:f.Desde?rd(f.Desde):'',to:f.Hasta?rd(f.Hasta):'',ord:+f.Orden||0,st:f.Estado||'Publicado',
+  img:f.ImagenId||'',imgName:f.ImagenNombre||'',car:f.Carrusel===true,imp:f.Importante===true,from:f.Desde?rd(f.Desde):'',to:f.Hasta?rd(f.Hasta):'',ord:+f.Orden||0,st:f.Estado||'Publicado',fmt:f.Formato||'',
   by:i.createdBy?.user?.displayName||'',created:Date.parse(i.createdDateTime)||0}})}
+/* Formato de la imagen: d = fondo | izq (texto a la izquierda) | der (texto a la derecha); x,y = punto de la imagen que se ve (0-100); z = zoom (100-250); w = ancho del texto en % */
+const FMT0={d:'fondo',x:50,y:50,z:100,w:33};
+function fmtOf(x){let f={};try{f=typeof x.fmt==='object'&&x.fmt?x.fmt:JSON.parse(x.fmt||'{}')}catch(e){}const o={...FMT0,...f};
+  o.x=Math.min(100,Math.max(0,+o.x||0));o.y=Math.min(100,Math.max(0,+o.y||0));o.z=Math.min(250,Math.max(100,+o.z||100));o.w=Math.min(50,Math.max(17,+o.w||33));if(!['fondo','izq','der'].includes(o.d))o.d='fondo';return o}
 const muroSort=(a,b)=>(b.imp-a.imp)||((a.ord||999)-(b.ord||999))||(b.created-a.created);
 const muroOn=x=>x.st==='Publicado'&&(!x.from||x.from<=TK)&&(!x.to||x.to>=TK);
 const muroLive=()=>(S.muro||[]).filter(muroOn).sort(muroSort);
 function muroState(x){if(x.st==='Retirado')return['cancel','Retirado'];if(x.from&&x.from>TK)return['jefatura','Programado'];if(x.to&&x.to<TK)return['cancel','Vencido'];return['ok','Publicado']}
-/* Imágenes: se pide a SharePoint el enlace temporal de descarga y se pone como fondo */
+/* Imágenes: se pide a SharePoint el enlace temporal de descarga */
 G.mimg={};
 async function muroPaint(){
-  const put=()=>document.querySelectorAll('[data-mimg]').forEach(el=>{const u=G.mimg[el.dataset.mimg];if(u&&u!=='x'&&!el.dataset.on){el.style.backgroundImage=`url("${u}")`;el.dataset.on=1}});
+  const put=()=>document.querySelectorAll('[data-mimg]').forEach(el=>{const u=G.mimg[el.dataset.mimg];if(!u||u==='x'||el.dataset.on)return;el.dataset.on=1;if(el.tagName==='IMG')el.src=u;else el.style.backgroundImage=`url("${u}")`});
   put();const need=[...new Set([...document.querySelectorAll('[data-mimg]')].map(el=>el.dataset.mimg))].filter(k=>k&&!G.mimg[k]);if(!need.length)return;
-  await G.drivesReady;if(!G.muroDrive)return;
-  await Promise.all(need.map(async k=>{try{G.mimg[k]=(await gx('GET',`/drives/${G.muroDrive}/items/${k}`))['@microsoft.graph.downloadUrl']||'x'}catch(e){G.mimg[k]='x'}}));put();
+  await G.drivesReady;if(!G.muroDrive){console.warn('Muro: no encuentro la biblioteca "Muro imagenes"');return}
+  await Promise.all(need.map(async k=>{try{G.mimg[k]=(await gx('GET',`/drives/${G.muroDrive}/items/${k}`))['@microsoft.graph.downloadUrl']||'x'}catch(e){console.warn('Muro: imagen',k,e);G.mimg[k]='x'}}));put();
+  if(V.mEd)mPrevUpd();
 }
-/* Achica fotos grandes antes de subirlas (máximo 1920 px), para que el inicio cargue rápido */
-async function shrinkImg(file,max=1920){
+/* Achica fotos grandes antes de subirlas (máximo 2400 px), para que el inicio cargue rápido */
+async function shrinkImg(file,max=2400){
   if(!/^image\/(jpeg|png|webp)$/i.test(file.type))return file;
   const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)return file;
-  const k=Math.min(1,max/Math.max(bmp.width,bmp.height));if(k===1&&file.size<1.5e6)return file;
+  const k=Math.min(1,max/Math.max(bmp.width,bmp.height));if(k===1&&file.size<2e6)return file;
   const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
   const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return bl?new File([bl],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file;
 }
-const ARR=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="${d}"/></svg>`;
+const imgTag=(x,src,f)=>`<img alt="" draggable="false" ${src?`src="${esc(src)}"`:`data-mimg="${esc(x.img)}"`} style="object-position:${f.x}% ${f.y}%;transform:scale(${f.z/100});transform-origin:${f.x}% ${f.y}%">`;
+/* Una caja del carrusel (también se usa en la vista previa del editor) */
+function slideHTML(x,cls,attrs,src){
+  const t=MURO_T[x.tipo]||MURO_T.comunicado,f=fmtOf(x),lk=safeUrl(x.link),has=!!(src||x.img),d=has?f.d:'fondo';
+  return `<article class="slide ${cls||''} ${has?'hasimg':''} lay-${d}" style="--c:${t.c};--w:${f.w}%" ${attrs||''}>${has?`<div class="sph">${imgTag(x,src,f)}</div>`:''}
+    <div class="sin"><div class="sinx"><span class="schip">${x.imp?'★ ':''}${t.n}</span><h2>${esc(x.title||'Título del mensaje')}</h2>${x.text?`<p>${nl(x.text)}</p>`:''}${lk?`<a class="btn primary" href="${esc(lk)}" target="_blank" rel="noopener">${esc(x.linkTxt||'Ver más')}</a>`:''}</div></div></article>`;
+}
+const carCls=(i,c,n)=>i===c?'on':n>1&&i===(c+1)%n?'next':n>2&&i===(c-1+n)%n?'prev':'';
+const CHEV=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="${d}"/></svg>`;
 
 /* ---------- Inicio ---------- */
 function vHome(){
-  const u=me(),b=bal(u.id),live=muroLive(),slides=live.filter(x=>x.car),wall=live.filter(x=>!x.car&&x.tipo!=='valor'),vals=live.filter(x=>x.tipo==='valor'&&!x.car);
+  const u=me(),b=bal(u.id),live=muroLive(),slides=live.filter(x=>x.car),wall=live.filter(x=>!x.car&&x.tipo!=='valor'),vals=live.filter(x=>x.tipo==='valor'&&!x.car),n=slides.length;
   const hoy=cap(new Intl.DateTimeFormat('es-CR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(TODAY));
-  if(V.ci==null||V.ci>=slides.length)V.ci=0;
-  const slide=(x,i)=>{const t=MURO_T[x.tipo],lk=safeUrl(x.link);return `<article class="slide ${i===V.ci?'on':''} ${x.img?'hasimg':''}" style="--c:${t.c}" aria-hidden="${i!==V.ci}">
-    ${x.img?`<div class="sbg" data-mimg="${esc(x.img)}"></div>`:''}<div class="sin"><span class="chip">${x.imp?'★ ':''}${t.n}</span><h2>${esc(x.title)}</h2>${x.text?`<p>${nl(x.text)}</p>`:''}
-    ${lk?`<a class="btn primary" href="${esc(lk)}" target="_blank" rel="noopener">${esc(x.linkTxt||'Ver más')}</a>`:''}</div></article>`};
-  const car=slides.length?`<section class="car" id="car" aria-roledescription="carrusel" aria-label="Mensajes destacados">${slides.map(slide).join('')}
-    ${slides.length>1?`<button class="carr l" data-act="carPrev" aria-label="Anterior">${ARR('m15 18-6-6 6-6')}</button><button class="carr r" data-act="carNext" aria-label="Siguiente">${ARR('m9 18 6-6-6-6')}</button>
-    <div class="dots">${slides.map((_,i)=>`<button class="dot" data-act="carDot" data-i="${i}" aria-label="Mensaje ${i+1}" aria-current="${i===V.ci}"></button>`).join('')}</div>`:''}</section>`
-   :`<section class="car"><article class="slide on" style="--c:#0D6174"><div class="sin"><span class="chip">Bienvenida</span><h2>Bienvenidos a la intranet de Grupo Garrett</h2><p>Aquí vas a encontrar los mensajes importantes de la empresa, tus vacaciones y permisos, las políticas internas y el organigrama.</p>${canMuro()?'<button class="btn primary" data-sec="muro">Publicar el primer mensaje</button>':''}</div></article></section>`;
+  if(V.ci==null||V.ci>=n)V.ci=0;
+  const car=n?`<section class="car ${n===1?'one':''}" id="car" aria-roledescription="carrusel" aria-label="Mensajes destacados"><div class="ctrack">${slides.map((x,i)=>slideHTML(x,carCls(i,V.ci,n),`data-i="${i}"`)).join('')}</div>
+    ${n>1?`<div class="carc"><button class="carb" data-act="carPrev" aria-label="Anterior">${CHEV('m15 18-6-6 6-6')}</button><div class="dots">${slides.map((_,i)=>`<button class="dot" data-act="carDot" data-i="${i}" aria-label="Mensaje ${i+1}" aria-current="${i===V.ci}"></button>`).join('')}</div><button class="carb" data-act="carNext" aria-label="Siguiente">${CHEV('m9 18 6-6-6-6')}</button></div>`:''}</section>`
+   :`<section class="car one"><div class="ctrack"><article class="slide on lay-fondo" style="--c:#0D6174"><div class="sin"><div class="sinx"><span class="schip">Bienvenida</span><h2>Bienvenidos a la intranet de Grupo Garrett</h2><p>Aquí vas a encontrar los mensajes importantes de la empresa, tus vacaciones y permisos, las políticas internas y el organigrama.</p>${canMuro()?'<button class="btn primary" data-sec="muro">Publicar el primer mensaje</button>':''}</div></div></article></div></section>`;
   const pc=polPendCount()+capPendCount();
   const MODS=[['vac','Vacaciones y permisos','Pide vacaciones, permisos y permisos especiales, y revisa tu saldo.','#0D6174',`${num(b.avail)} ${Math.abs(b.avail)===1?'día disponible':'días disponibles'}`],
     ['pol','Políticas, manuales y procedimientos','Lee las políticas internas y completa tus capacitaciones.','#8A4F9E',pc?`${pc} ${pc===1?'pendiente':'pendientes'}`:'Estás al día'],
     ['org','Organigrama','Quién es quién en la oficina y cómo está organizado cada equipo.','#A86C12',`${S.people.length} personas`],
     ...(canMuro()?[['muro','Muro de inicio','Publica mensajes, comunicados, actividades e imágenes del carrusel.','#C2255C',`${live.length} ${live.length===1?'publicado':'publicados'}`]]:[])];
-  const mods=`<div class="hmods">${MODS.map(([id,n,d,c,st])=>`<button class="hmod" data-sec="${id}" style="--c:${c}"><span class="mi">${svgI(id,28)}</span><span class="mt"><strong>${n}</strong><span>${d}</span></span><span class="mf"><em>${st}</em><span class="go">Abrir <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>`).join('')}</div>`;
-  const wcard=x=>{const t=MURO_T[x.tipo],lk=safeUrl(x.link);return `<article class="wcard ${x.imp?'imp':''}" style="--c:${t.c}">${x.img?`<div class="wimg" data-mimg="${esc(x.img)}"></div>`:''}<div class="wb"><span class="chip">${x.imp?'★ ':''}${t.n}</span><h3>${esc(x.title)}</h3>${x.text?`<p>${nl(x.text)}</p>`:''}
+  const mods=`<div class="hmods">${MODS.map(([id,nm,d,c,st])=>`<button class="hmod" data-sec="${id}" style="--c:${c}"><span class="mi">${svgI(id,28)}</span><span class="mt"><strong>${nm}</strong><span>${d}</span></span><span class="mf"><em>${st}</em><span class="go">Abrir <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>`).join('')}</div>`;
+  const wcard=x=>{const t=MURO_T[x.tipo],lk=safeUrl(x.link);return `<article class="wcard ${x.imp?'imp':''}" style="--c:${t.c}">${x.img?`<div class="wimg">${imgTag(x,null,fmtOf(x))}</div>`:''}<div class="wb"><span class="schip">${x.imp?'★ ':''}${t.n}</span><h3>${esc(x.title)}</h3>${x.text?`<p>${nl(x.text)}</p>`:''}
     <div class="wf"><span>${fL(x.from||K(new Date(x.created)))}</span>${lk?`<a class="lnk" href="${esc(lk)}" target="_blank" rel="noopener">${esc(x.linkTxt||'Ver más')} ›</a>`:''}</div></div></article>`};
   return `<section class="hhero"><div><span>${hoy}</span><h1>Hola, ${esc(firstName(u.name))}</h1><p>Bienvenido a la intranet de Grupo Garrett.</p></div>${canMuro()?`<button class="btn" data-sec="muro">${svgI('muro',16)} Administrar muro</button>`:''}</section>
   ${car}
@@ -1022,48 +1063,91 @@ function vHome(){
   ${vals.length?`<h2 class="hsec">Nuestros valores</h2><div class="vgrid">${vals.map(x=>`<article class="vtile">${x.img?`<div class="vimg" data-mimg="${esc(x.img)}"></div>`:`<span class="vi">${esc((x.title||'?')[0].toUpperCase())}</span>`}<h3>${esc(x.title)}</h3>${x.text?`<p>${nl(x.text)}</p>`:''}</article>`).join('')}</div>`:''}`;
 }
 function carStop(){clearInterval(G.carT);G.carT=null}
-function carGo(n){const ss=[...document.querySelectorAll('#car .slide')];if(!ss.length)return;V.ci=((n%ss.length)+ss.length)%ss.length;
-  ss.forEach((el,i)=>{el.classList.toggle('on',i===V.ci);el.setAttribute('aria-hidden',i!==V.ci)});document.querySelectorAll('#car .dot').forEach((d,i)=>d.setAttribute('aria-current',i===V.ci))}
+function carGo(c){const ss=[...document.querySelectorAll('#car .slide')],n=ss.length;if(!n)return;V.ci=((c%n)+n)%n;
+  ss.forEach((el,i)=>{el.classList.remove('on','prev','next');const k=carCls(i,V.ci,n);if(k)el.classList.add(k);el.setAttribute('aria-hidden',i!==V.ci)});
+  document.querySelectorAll('#car .dot').forEach((d,i)=>d.setAttribute('aria-current',i===V.ci))}
 function carMount(){carStop();const c=document.getElementById('car');if(!c||c.querySelectorAll('.slide').length<2)return;
   G.carT=setInterval(()=>{if(!document.body.contains(c)){carStop();return}if(c.matches(':hover')||document.hidden)return;carGo((V.ci||0)+1)},7000);
   if(c.dataset.sw)return;c.dataset.sw=1;let x0=null;c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
   c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)carGo((V.ci||0)+(dx<0?1:-1))},{passive:true})}
 
 /* ---------- Administrar el muro (RH y CONFIG.preview) ---------- */
+const fracTxt=w=>({17:'1/6',20:'1/5',25:'1/4',33:'1/3',40:'2/5',50:'1/2'})[w]||w+' %';
 function vMuro(){
   if(!G.listIds.muro)return `<div class="soon"><h2>Muro de inicio</h2><p>${me().role==='rh'?'Se están creando la lista y la biblioteca del muro en SharePoint. Recarga la página en un momento.':'Todavía no está listo. Pide a RH que abra la página una vez.'}</p></div>`;
   const e=V.mEd,all=[...(S.muro||[])].sort((a,b)=>b.created-a.created);
-  const opts=Object.entries(MURO_T).map(([k,t])=>`<option value="${k}" ${e&&e.tipo===k?'selected':''}>${t.n}</option>`).join('');
-  const form=e?`<div class="box mform"><h2>${e.spId?'Editar mensaje':'Nuevo mensaje'}</h2>
+  let form='';
+  if(e){e.f=e.f||fmtOf(e);const f=e.f;
+    const opts=Object.entries(MURO_T).map(([k,t])=>`<option value="${k}" ${e.tipo===k?'selected':''}>${t.n}</option>`).join('');
+    form=`<div class="box mform"><h2>${e.spId?'Editar mensaje':'Nuevo mensaje'}</h2>
+    <div class="mgrid"><div>
     <div class="two"><label class="f"><span>Tipo</span><select id="mTipo">${opts}</select></label><label class="f"><span>Orden (opcional)</span><input id="mOrd" type="number" min="0" step="1" value="${e.ord||''}" placeholder="1 sale primero"></label></div>
-    <label class="f"><span>Título</span><input id="mTitle" maxlength="120" value="${esc(e.title||'')}" placeholder="Ej.: Celebramos 20 años"></label>
-    <label class="f"><span>Mensaje</span><textarea id="mText" rows="4" maxlength="1500" placeholder="Lo que quieres que lean los colaboradores">${esc(e.text||'')}</textarea></label>
-    <div class="f"><span>Imagen (opcional)</span>${e.img?`<div class="mcur"><div class="mthumb" data-mimg="${esc(e.img)}"></div><label class="chk2" style="margin:0"><input type="checkbox" id="mNoImg"> Quitar esta imagen</label></div>`:''}<input id="mImg" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">Para el carrusel se ve mejor una imagen horizontal (por ejemplo 1600 × 600).</small></div>
-    <div class="two"><label class="f"><span>Enlace (opcional)</span><input id="mLink" value="${esc(e.link||'')}" placeholder="https://…"></label><label class="f"><span>Texto del botón</span><input id="mLinkTxt" maxlength="40" value="${esc(e.linkTxt||'')}" placeholder="Ver más"></label></div>
+    <label class="f"><span>Título</span><input id="mTitle" data-mp maxlength="120" value="${esc(e.title||'')}" placeholder="Ej.: Celebramos 20 años"></label>
+    <label class="f"><span>Mensaje</span><textarea id="mText" data-mp rows="4" maxlength="1500" placeholder="Lo que quieres que lean los colaboradores">${esc(e.text||'')}</textarea></label>
+    <div class="two"><label class="f"><span>Enlace (opcional)</span><input id="mLink" data-mp value="${esc(e.link||'')}" placeholder="https://…"></label><label class="f"><span>Texto del botón</span><input id="mLinkTxt" data-mp maxlength="40" value="${esc(e.linkTxt||'')}" placeholder="Ver más"></label></div>
     <div class="two"><label class="f"><span>Mostrar desde (opcional)</span><input id="mFrom" type="date" value="${e.from||''}"></label><label class="f"><span>Hasta (opcional)</span><input id="mTo" type="date" value="${e.to||''}"></label></div>
     <label class="chk2"><input type="checkbox" id="mCar" ${e.car?'checked':''}> Mostrar en el carrusel de arriba</label>
     <label class="chk2"><input type="checkbox" id="mImp" ${e.imp?'checked':''}> Marcar como importante (sale primero)</label>
-    <div class="macts"><button class="btn" data-act="muroCancel">Cancelar</button><button class="btn primary" data-act="muroSave">${e.spId?'Guardar cambios':'Publicar'}</button></div></div>`
-   :`<div class="bar"><p class="note" style="margin:0">Lo que publiques aquí sale en la página de inicio.${isPrev()?'':' Por ahora el inicio solo lo ve Ian; cuando se abra a todos, lo verá toda la oficina.'}</p><button class="btn primary" data-act="muroNew">Nuevo mensaje</button></div>`;
+    </div><div>
+    <div class="f"><span>Imagen (opcional)</span><input id="mImg" type="file" accept="image/jpeg,image/png,image/webp">${e.img?`<label class="chk2" style="margin:6px 0 0"><input type="checkbox" id="mNoImg"> Quitar la imagen actual</label>`:''}</div>
+    <div class="f"><span>Vista previa</span><div id="mPrev" class="mprev"></div><small class="muted" id="mHint"></small></div>
+    <div class="mfmt" id="mFmt">
+      <div class="f"><span>Cómo se acomoda</span><div class="seg" role="radiogroup">${[['fondo','Imagen de fondo'],['izq','Texto a la izquierda'],['der','Texto a la derecha']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${f.d===k}" data-mfd="${k}">${l}</button>`).join('')}</div></div>
+      <label class="mrng ${f.d==='fondo'?'off':''}" id="mWBox"><span>Ancho del texto</span><input type="range" id="mW" min="17" max="50" step="1" value="${f.w}"><b id="mWv">${fracTxt(f.w)}</b></label>
+      <label class="mrng"><span>Zoom</span><input type="range" id="mZ" min="100" max="250" step="5" value="${f.z}"><b id="mZv">${f.z} %</b></label>
+      <button type="button" class="lnk" data-act="mCenter">Centrar la imagen</button>
+    </div></div></div>
+    <div class="macts"><button class="btn" data-act="muroCancel">Cancelar</button><button class="btn primary" data-act="muroSave">${e.spId?'Guardar cambios':'Publicar'}</button></div></div>`}
+  else form=`<div class="bar"><p class="note" style="margin:0">Lo que publiques aquí sale en la página de inicio.${isPrev()?'':' Por ahora el inicio solo lo ve Ian; cuando se abra a todos, lo verá toda la oficina.'}</p><button class="btn primary" data-act="muroNew">Nuevo mensaje</button></div>`;
   const row=x=>{const [pc,pl]=muroState(x),t=MURO_T[x.tipo];return `<li>${x.img?`<div class="mthumb" data-mimg="${esc(x.img)}"></div>`:`<div class="mthumb none" style="--c:${t.c}">${svgI('muro',18)}</div>`}<div class="main"><strong>${esc(x.title)}</strong>
     <p>${[t.n,x.car?'Carrusel':'',x.imp?'Importante':'',x.from||x.to?`Del ${x.from?fD(x.from):'inicio'} al ${x.to?fD(x.to):'—'}`:'',x.by?'Publicó '+esc(x.by):''].filter(Boolean).join(' · ')}</p></div>
     <span class="pill ${pc}">${pl}</span><button class="lnk" data-act="muroEdit" data-id="${x.id}">Editar</button>${x.st==='Retirado'?`<button class="lnk" data-act="muroRepub" data-id="${x.id}">Volver a publicar</button>`:`<button class="lnk red" data-act="muroRetire" data-id="${x.id}">Retirar</button>`}</li>`};
   return `${form}<div class="section" style="margin-top:${e?34:18}px"><h2>Mensajes</h2><ul class="rows">${all.map(row).join('')||'<li><p class="empty">Todavía no hay mensajes. Toca <strong>Nuevo mensaje</strong> para publicar el primero.</p></li>'}</ul></div>`;
 }
+/* Vista previa: se redibuja solo la caja, así no se pierde la imagen elegida */
+function mPrevSrc(){const e=V.mEd;if(!e)return null;if(e.local)return e.local;if(document.getElementById('mNoImg')?.checked)return null;return e.img?(G.mimg[e.img]&&G.mimg[e.img]!=='x'?G.mimg[e.img]:''):null}
+function mPrevUpd(){const e=V.mEd,box=document.getElementById('mPrev');if(!e||!box)return;const g=id=>document.getElementById(id);
+  const src=mPrevSrc(),has=src!==null;
+  const x={tipo:g('mTipo')?.value||e.tipo,title:g('mTitle')?.value||'',text:g('mText')?.value||'',link:g('mLink')?.value||'',linkTxt:g('mLinkTxt')?.value||'',imp:!!g('mImp')?.checked,fmt:e.f,img:''};
+  box.innerHTML=slideHTML(x,'on','',has?(src||'data:image/gif;base64,R0lGODlhAQABAAAAACw='):'');
+  const fm=g('mFmt'),hint=g('mHint');if(fm)fm.classList.toggle('off',!has);if(hint)hint.textContent=has?'Arrastra la imagen para moverla. Así se va a ver en el carrusel.':'Elige una imagen para acomodarla.'}
+function mFmtSet(k,v){const e=V.mEd;if(!e)return;e.f[k]=v;
+  if(k==='w'){const b=document.getElementById('mWv');if(b)b.textContent=fracTxt(v)}
+  if(k==='z'){const b=document.getElementById('mZv');if(b)b.textContent=v+' %'}
+  if(k==='d'){document.querySelectorAll('[data-mfd]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mfd===v));document.getElementById('mWBox')?.classList.toggle('off',v==='fondo')}
+  mPrevUpd()}
 function muroSave(){
   const g=id=>document.getElementById(id),e=V.mEd;if(!e)return;
   const title=(g('mTitle').value||'').trim();if(!title){toast('Ponle un título al mensaje.');return}
   const from=g('mFrom').value||'',to=g('mTo').value||'';if(from&&to&&to<from){toast('La fecha "hasta" debe ser después de "desde".');return}
   const link=(g('mLink').value||'').trim();if(link&&!safeUrl(link)){toast('El enlace no es válido. Debe empezar con https://');return}
   const file=g('mImg').files[0];if(file&&!/^image\/(jpeg|png|webp)$/i.test(file.type)){toast('La imagen debe ser JPG, PNG o WEBP.');return}
-  const vals={Title:title,Tipo:g('mTipo').value,Texto:(g('mText').value||'').trim(),Enlace:link,TextoEnlace:(g('mLinkTxt').value||'').trim(),
-    Carrusel:g('mCar').checked,Importante:g('mImp').checked,Desde:from?wd(from):null,Hasta:to?wd(to):null,Orden:+g('mOrd').value||0,Estado:e.st||'Publicado'},noImg=!!g('mNoImg')?.checked;
+  const f=e.f||fmtOf(e),vals={Title:title,Tipo:g('mTipo').value,Texto:(g('mText').value||'').trim(),Enlace:link,TextoEnlace:(g('mLinkTxt').value||'').trim(),
+    Carrusel:g('mCar').checked,Importante:g('mImp').checked,Desde:from?wd(from):null,Hasta:to?wd(to):null,Orden:+g('mOrd').value||0,Estado:e.st||'Publicado',
+    ...(G.cols?.muro?.has('Formato')?{Formato:JSON.stringify({d:f.d,x:Math.round(f.x),y:Math.round(f.y),z:f.z,w:f.w})}:{})},noImg=!!g('mNoImg')?.checked;
   act(async()=>{let img=noImg?'':e.img||'',imgName=img?e.imgName||'':'';
     if(file){await G.drivesReady;if(!G.muroDrive)throw new Error('falta la biblioteca "Muro imagenes". Pide a RH que abra la página una vez.');
-      const f2=await shrinkImg(file);toast('Subiendo imagen…');const it=await uploadFile(G.muroDrive,`muro-${Date.now()}-${f2.name.replace(/[^\w.-]+/g,'_')}`,f2);img=it?.id||'';imgName=file.name}
+      const f2=await shrinkImg(file);toast('Subiendo imagen…');const it=await uploadFile(G.muroDrive,`muro-${Date.now()}-${f2.name.replace(/[^\w.-]+/g,'_')}`,f2);img=it?.id||'';imgName=file.name;
+      if(!img)throw new Error('la imagen no se pudo subir. Intenta de nuevo.')}
     const fields={...vals,ImagenId:img,ImagenNombre:imgName};
-    if(e.spId)await setItem('muro',e.spId,fields);else await addItem('muro',fields);V.mEd=null},e.spId?'Mensaje actualizado.':'Mensaje publicado.');
+    if(e.spId)await setItem('muro',e.spId,fields);else await addItem('muro',fields);if(e.local)URL.revokeObjectURL(e.local);V.mEd=null},e.spId?'Mensaje actualizado.':'Mensaje publicado.');
 }
+/* Editor: escribir, elegir imagen, acomodarla y arrastrarla */
+document.addEventListener('input',e=>{if(!V.mEd)return;const t=e.target;
+  if(t.id==='mW'){mFmtSet('w',+t.value);return}if(t.id==='mZ'){mFmtSet('z',+t.value);return}
+  if(t.dataset&&'mp' in t.dataset)mPrevUpd()});
+document.addEventListener('change',e=>{if(!V.mEd)return;const t=e.target;
+  if(t.id==='mImg'){if(V.mEd.local)URL.revokeObjectURL(V.mEd.local);const fl=t.files[0];V.mEd.local=fl?URL.createObjectURL(fl):null;if(fl)Object.assign(V.mEd.f,{x:50,y:50,z:100});
+    const z=document.getElementById('mZ');if(z)z.value=V.mEd.f.z;mFmtSet('z',V.mEd.f.z);return}
+  if(t.id==='mNoImg'||t.id==='mImp'||t.id==='mTipo')mPrevUpd()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mfd]');if(b&&V.mEd){mFmtSet('d',b.dataset.mfd);return}
+  const s=e.target.closest('#car .slide.prev,#car .slide.next');if(s){e.preventDefault();carGo(+s.dataset.i);carMount()}});
+document.addEventListener('pointerdown',e=>{const ph=e.target.closest('#mPrev .sph');if(!ph||!V.mEd)return;e.preventDefault();
+  const f=V.mEd.f,r=ph.getBoundingClientRect();if(!r.width||!r.height)return;const x0=e.clientX,y0=e.clientY,fx=f.x,fy=f.y,img=ph.querySelector('img'),k=100/(f.z/100);ph.setPointerCapture?.(e.pointerId);ph.classList.add('drag');
+  const mv=ev=>{f.x=Math.min(100,Math.max(0,fx-(ev.clientX-x0)/r.width*k));f.y=Math.min(100,Math.max(0,fy-(ev.clientY-y0)/r.height*k));
+    if(img){img.style.objectPosition=`${f.x}% ${f.y}%`;img.style.transformOrigin=`${f.x}% ${f.y}%`}};
+  const up=()=>{ph.removeEventListener('pointermove',mv);ph.removeEventListener('pointerup',up);ph.removeEventListener('pointercancel',up);ph.classList.remove('drag')};
+  ph.addEventListener('pointermove',mv);ph.addEventListener('pointerup',up);ph.addEventListener('pointercancel',up)});
 
 /* ---------- Organigrama por departamentos ----------
    Se arma solo con la lista Personal. Cada departamento cuelga del departamento de la jefatura de su encargado.
@@ -2251,7 +2335,8 @@ document.addEventListener('click',e=>{
     case'carDot':carGo(+a.dataset.i);carMount();break;
     case'muroNew':V.mEd={tipo:'comunicado',st:'Publicado'};render();window.scrollTo({top:0});break;
     case'muroEdit':{const x=(S.muro||[]).find(m=>m.id===id);if(x){V.mEd={...x};render();window.scrollTo({top:0})}break}
-    case'muroCancel':V.mEd=null;render();break;
+    case'muroCancel':if(V.mEd?.local)URL.revokeObjectURL(V.mEd.local);V.mEd=null;render();break;
+    case'mCenter':if(V.mEd){Object.assign(V.mEd.f,{x:50,y:50});mPrevUpd()}break;
     case'muroSave':muroSave();break;
     case'muroRetire':{const x=(S.muro||[]).find(m=>m.id===id);if(!x||!armed(a,'¿Retirar? Toca otra vez'))return;act(()=>setItem('muro',x.spId,{Estado:'Retirado'}),'Retirado. Ya no sale en el inicio; queda en la lista por si lo quieres volver a publicar.');break}
     case'muroRepub':{const x=(S.muro||[]).find(m=>m.id===id);if(x)act(()=>setItem('muro',x.spId,{Estado:'Publicado'}),'Publicado otra vez.');break}
