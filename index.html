@@ -176,6 +176,80 @@ h2{font-size:17px;margin:0 0 12px}
 .dpill{display:inline-block;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand);white-space:nowrap}
 .dpill.hi{background:#DDF1EC;color:#1F7A6A}
 @media(max-width:760px){.estbls{grid-template-columns:1fr}.estbl td,.estbl th{padding:9px 10px}.esgrid{grid-template-columns:1fr 1fr}}
+/* Inicio (muro), módulos y organigrama */
+.secsw.ico button{display:inline-flex;align-items:center;gap:7px}
+.top img{cursor:pointer}
+.hhero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:4px 0 22px}
+.hhero span{color:var(--muted);font-size:14px}.hhero h1{font-size:34px;margin:2px 0 4px}.hhero p{margin:0;color:var(--muted);font-size:16px}
+.hhero .btn{display:inline-flex;align-items:center;gap:7px}
+.hsec{font-size:19px;margin:34px 0 14px;letter-spacing:-.01em}
+.car{position:relative;border-radius:22px;overflow:hidden;min-height:300px;background:var(--brand);isolation:isolate}
+.slide{position:absolute;inset:0;display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--c) 55%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000) 100%)}
+.slide.on{opacity:1;visibility:visible;position:relative;min-height:300px}
+.slide .sbg{position:absolute;inset:0;background:center/cover no-repeat;z-index:-1}
+.slide.hasimg::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,25,32,.78) 0%,rgba(10,25,32,.45) 55%,rgba(10,25,32,.1) 100%);z-index:0}
+.slide .sin{position:relative;z-index:1;padding:40px 48px 54px;max-width:680px;color:#fff}
+.slide .chip{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:999px;backdrop-filter:blur(4px)}
+.slide h2{font-size:32px;line-height:1.15;margin:12px 0 10px;letter-spacing:-.02em;color:#fff}
+.slide p{margin:0 0 18px;font-size:16px;line-height:1.55;color:rgba(255,255,255,.92)}
+.slide .btn.primary{background:#fff;color:var(--c);border-color:#fff}.slide .btn.primary:hover{background:#F1F5F6}
+.carr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px)}
+.carr:hover{background:rgba(255,255,255,.35)}.carr.l{left:14px}.carr.r{right:14px}
+.dots{position:absolute;left:48px;bottom:20px;display:flex;gap:7px;z-index:2}
+.dot{width:9px;height:9px;border-radius:9px;border:0;padding:0;background:rgba(255,255,255,.45);cursor:pointer;transition:width .3s}
+.dot[aria-current="true"]{width:26px;background:#fff}
+.hmods{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.hmod{appearance:none;text-align:left;font:inherit;color:inherit;min-height:200px;padding:24px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 8%,#fff) 0%,#fff 55%);display:flex;flex-direction:column;gap:14px;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s,border-color .15s}
+.hmod::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:color-mix(in srgb,var(--c) 9%,transparent)}
+.hmod:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(20,40,50,.10);border-color:color-mix(in srgb,var(--c) 45%,#fff)}
+.hmod .mi{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);position:relative;z-index:1}
+.hmod .mt{display:flex;flex-direction:column;gap:6px;flex:1}.hmod .mt strong{font-size:20px;letter-spacing:-.02em}.hmod .mt span{font-size:14px;color:var(--muted);line-height:1.45}
+.hmod .mf{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px}.hmod em{font-style:normal;font-weight:600;font-size:13.5px}
+.hmod .go{display:inline-flex;align-items:center;gap:4px;color:var(--c);font-weight:700;font-size:14px}.hmod .go svg{transition:transform .15s}.hmod:hover .go svg{transform:translateX(3px)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.wcard{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;display:flex;flex-direction:column;border-top:4px solid var(--c)}
+.wcard.imp{box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent)}
+.wcard .wimg{aspect-ratio:16/9;background:var(--sunk) center/cover no-repeat}
+.wcard .wb{padding:18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.wcard .chip{align-self:flex-start;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);padding:2px 9px;border-radius:999px}
+.wcard h3{margin:0;font-size:18px;letter-spacing:-.01em}.wcard p{margin:0;color:#3B4A53;font-size:14.5px;line-height:1.55}
+.wcard .wf{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.vtile{border-radius:18px;padding:22px;background:linear-gradient(160deg,#F4EEF7 0%,#fff 70%);border:1px solid #E6DAEC;text-align:center}
+.vtile .vi{width:52px;height:52px;border-radius:50%;display:inline-grid;place-items:center;background:#8A4F9E;color:#fff;font-weight:700;font-size:22px}
+.vtile .vimg{width:64px;height:64px;border-radius:50%;margin:0 auto;background:var(--sunk) center/cover no-repeat}
+.vtile h3{margin:12px 0 6px;font-size:17px}.vtile p{margin:0;font-size:14px;color:#4B5A63;line-height:1.5}
+.mform{max-width:760px}.mform h2{margin-bottom:14px}.macts{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+.chk2{display:flex;gap:9px;align-items:center;font-size:14px;margin:0 0 10px;cursor:pointer}.chk2 input{width:17px;height:17px;accent-color:var(--brand)}
+.mcur{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.mthumb{width:64px;height:44px;border-radius:8px;background:var(--sunk) center/cover no-repeat;flex:none;border:1px solid var(--line)}
+.mthumb.none{display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
+.otools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.otools input{max-width:320px}
+.otree{overflow-x:auto;padding:6px 0 24px}
+.otree ul{display:flex;justify-content:center;list-style:none;margin:0;padding:22px 0 0;position:relative}
+.otree li{display:flex;flex-direction:column;align-items:center;position:relative;padding:22px 7px 0}
+.otree li::before,.otree li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:22px;border-top:2px solid var(--line-strong)}
+.otree li::after{right:auto;left:50%;border-left:2px solid var(--line-strong)}
+.otree li:only-child::before,.otree li:only-child::after{display:none}.otree li:only-child{padding-top:0}
+.otree li:first-child::before,.otree li:last-child::after{border:0 none}
+.otree li:last-child::before{border-right:2px solid var(--line-strong);border-radius:0 10px 0 0}
+.otree li:first-child::after{border-radius:10px 0 0 0}
+.otree ul ul::before{content:"";position:absolute;top:0;left:50%;border-left:2px solid var(--line-strong);height:22px}
+.otree>ul{padding-top:0;justify-content:safe center}.otree>ul>li{padding-top:0}.otree>ul>li::before,.otree>ul>li::after{display:none}
+.onode{display:flex;align-items:center;gap:10px;width:212px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:10px 12px;text-align:left;box-shadow:0 2px 8px rgba(20,40,50,.06);position:relative;transition:opacity .15s}
+.onode .av,.drow .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:13.5px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,#fff)}
+.onode .ot{display:flex;flex-direction:column;min-width:0}.onode strong{font-size:14px;line-height:1.25}
+.onode .ot span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.onode em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--c)}
+.onode.hit{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}.onode.dim,.drow.dim{opacity:.35}
+.otog{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);z-index:1;border:1px solid var(--line-strong);background:#fff;border-radius:999px;font-size:11.5px;font-weight:700;padding:1px 8px;color:var(--muted);cursor:pointer}
+.otog:hover{color:var(--brand);border-color:var(--brand)}
+.osolo{display:flex;flex-wrap:wrap;gap:12px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-items:start}
+.dcol{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.dcol h3{margin:0;padding:12px 16px;font-size:15px;color:#fff;background:var(--c);display:flex;justify-content:space-between}.dcol h3 span{opacity:.85;font-weight:600}
+.drow{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}.dcol h3+.drow{border-top:0}
+.drow div{display:flex;flex-direction:column;min-width:0}.drow strong{font-size:14px}.drow span{font-size:12.5px;color:var(--muted)}
+@media (max-width:720px){.hhero h1{font-size:28px}.car,.slide.on{min-height:340px}.slide .sin{padding:28px 24px 50px}.slide h2{font-size:24px}.dots{left:24px}.carr{display:none}.hmods,.wgrid{grid-template-columns:1fr}.hmod{min-height:0}}
 /* Tables */
 .tbl{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -494,6 +568,7 @@ const CONFIG={
   sitePath:'/sites/RecursosHumanos',
   lists:{personal:'Personal',solicitudes:'Solicitudes',permisos:'Permisos',feriados:'Feriados'},
   maxAcumulado:10,          // aviso cuando alguien tiene más de estos días
+  preview:['igarrett@garrettbrokers.com'],   // correos que ven el inicio nuevo (muro) y el organigrama
   teamsAprobaciones:'https://teams.microsoft.com/l/app/7c316234-ded0-4f95-8a83-8453d0876592'
 };
 const ACUM=CONFIG.maxAcumulado;
@@ -546,6 +621,8 @@ const NEW_LISTS={reposiciones:{name:'Reposiciones',columns:[{name:'PermisoId',nu
   claves:{name:'ClavesExamen',columns:[{name:'CapacitacionId',number:{}},{name:'Ronda',number:{}},{name:'Clave',text:{allowMultipleLines:true}}]},
   avance:{name:'AvanceCapacitaciones',columns:[{name:'CapacitacionId',number:{}},{name:'Ronda',number:{}},{name:'Tipo',text:{}},{name:'Respuestas',text:{allowMultipleLines:true}},{name:'Nota',number:{}},{name:'Aprobado',boolean:{}},{name:'Calificado',boolean:{}}]},
   politicas:{name:'Politicas',columns:[{name:'Descripcion',text:{allowMultipleLines:true}},{name:'ArchivoId',text:{}},{name:'ArchivoNombre',text:{}},{name:'Paginas',number:{}},{name:'Partes',number:{}},{name:'SegundosPagina',number:{}},{name:'Estado',text:{}},{name:'FechaInicio',dateTime:{}},{name:'Excluidos',text:{allowMultipleLines:true}}]},
+  muro:{name:'Muro',columns:[{name:'Tipo',text:{}},{name:'Texto',text:{allowMultipleLines:true}},{name:'Enlace',text:{}},{name:'TextoEnlace',text:{}},{name:'ImagenId',text:{}},{name:'ImagenNombre',text:{}},{name:'Carrusel',boolean:{}},{name:'Importante',boolean:{}},{name:'Desde',dateTime:{}},{name:'Hasta',dateTime:{}},{name:'Orden',number:{}},{name:'Estado',text:{}}]},
+  muroimg:{name:'Muro imagenes',library:true,drive:'muroDrive',columns:[]},
   lecturas:{name:'LecturasPoliticas',columns:[{name:'PoliticaId',number:{}},{name:'Parte',number:{}},{name:'Segundos',number:{}}]}};
 /* Fija una lista en el menú de la izquierda del sitio (Quick Launch). Usa el permiso de SharePoint AllSites.Manage. */
 async function addQuickLaunch(title,url){
@@ -627,7 +704,7 @@ async function loadAll(){
   const opt=k=>G.listIds[k]?allItems(k):Promise.resolve([]);
   /* Políticas y capacitaciones se piden al mismo tiempo, pero solo se esperan si estás en esa sección */
   const extra=Promise.all([opt('politicas'),opt('lecturas'),opt('capacitaciones'),opt('claves').catch(()=>[]),opt('avance')]);extra.catch(()=>{});
-  const [pe,so,pm,fe,rp]=await Promise.all([...['personal','solicitudes','permisos','feriados'].map(allItems),opt('reposiciones')]);
+  const [pe,so,pm,fe,rp,mu]=await Promise.all([...['personal','solicitudes','permisos','feriados'].map(allItems),opt('reposiciones'),opt('muro').catch(()=>[])]);
   const people=pe.map(i=>{const f=i.fields;return{
     spId:i.id,id:lc(f.Correo),email:lc(f.Correo),name:f.Title||'(sin nombre)',dept:f.Departamento||'',role:ROLE_IN[f.Perfil]||'colab',
     boss:lc(f.JefaturaCorreo)||null,start:rd(f.FechaIngreso)||TK,prior:+f.DiasPrevios||0,
@@ -643,6 +720,7 @@ async function loadAll(){
   const keep=S?{pols:S.pols,reads:S.reads,caps:S.caps,keys:S.keys,adv:S.adv}:{};
   S={people,reqs:allS.filter(r=>r.id[0]==='V'),esp:allS.filter(r=>r.id[0]==='E'),perms,hol,holIds,all:people,...keep};
   S.people=people.filter(p=>p.active);
+  S.muro=muroParse(mu);if(Date.now()-(G.mimgAt||0)>40*60e3){G.mimg={};G.mimgAt=Date.now()}
   /* Reposiciones: cuenta como repuesto si lo confirmó su jefatura (o RH si la persona no tiene jefatura).
      Se valida con quien CREÓ la confirmación en SharePoint, no con lo que diga el texto. */
   const confs=rp.map(i=>({permId:String(i.fields.PermisoId??''),block:+i.fields.Bloque||1,by:lc(i.createdBy?.user?.email),byName:i.createdBy?.user?.displayName||'',at:K(new Date(i.createdDateTime))}));
@@ -823,11 +901,18 @@ function tabs(){const u=me(),q=queue().length+toConfirm().length,t=[['vac','Vaca
 function render(){
   const T=tabs();if(!T.some(t=>t[0]===V.tab))V.tab='vac';
   const u=me(),b=bal(u.id),nv=nextVac(u.id),o=owed(u.id),ol=owedL(u.id)[0];
-  const SECS=[...(u.role==='rh'?[['dash','Dashboard']]:[]),['vac','Vacaciones y permisos'],['pol','Gestión de políticas, manuales y procedimientos internos']];
-  if(!SECS.some(x=>x[0]===V.sec))V.sec=SECS[0][0];
+  const prev=isPrev(),an=document.querySelector('.top .app-name');if(an)an.textContent=prev?'Intranet':'Vacaciones y permisos';
+  /* Vista nueva (solo CONFIG.preview): Inicio con muro, módulos en tarjetas y Organigrama; sin Dashboard */
+  const SECS=prev?[['home','Inicio'],['vac','Vacaciones y permisos'],['pol','Gestión de políticas, manuales y procedimientos internos'],['org','Organigrama']]
+    :[...(u.role==='rh'?[['dash','Dashboard']]:[]),['vac','Vacaciones y permisos'],['pol','Gestión de políticas, manuales y procedimientos internos'],...(u.role==='rh'?[['muro','Muro de inicio']]:[])];
+  if(!SECS.some(x=>x[0]===V.sec)&&!(V.sec==='muro'&&canMuro()))V.sec=SECS[0][0];
+  if(V.sec!=='home')carStop();
   if(!(V.sec==='pol'&&V.read))readerStop();
   if(!(V.sec==='pol'&&V.cap))capStop();
-  const pc=polPendCount()+capPendCount(),SW=`<div class="secsw" role="group" aria-label="Sección">${SECS.map(([id,l])=>`<button type="button" data-sec="${id}" aria-pressed="${V.sec===id}">${l}${id==='pol'&&pc?`<b>${pc}</b>`:''}</button>`).join('')}</div>`;
+  const pc=polPendCount()+capPendCount(),SW=`<div class="secsw ${prev?'ico':''}" role="group" aria-label="Sección">${SECS.map(([id,l])=>`<button type="button" data-sec="${id}" aria-pressed="${V.sec===id}">${prev?svgI(id,16):''}${l}${id==='pol'&&pc?`<b>${pc}</b>`:''}</button>`).join('')}</div>`;
+  if(V.sec==='home'){app.innerHTML=vHome();carMount();muroPaint();return}
+  if(V.sec==='org'){app.innerHTML=`<h1>Organigrama</h1>${SW}${vOrg()}`;return}
+  if(V.sec==='muro'){app.innerHTML=`<h1>Muro de inicio</h1>${SW}${vMuro()}`;muroPaint();return}
   if(V.sec==='dash'){app.innerHTML=`<h1>Hola, ${esc(firstName(u.name))}</h1><p class="welcome">${cap(fD(TK))}. Así está el personal hoy.</p>${SW}${vPanel()}`;return}
   if(V.sec==='pol'){app.innerHTML=V.read||V.cap?vPol():`<h1>Hola, ${esc(firstName(u.name))}</h1>${SW}${vPol()}`;if(V.read)readerMount();if(V.cap)capMount();return}
   app.innerHTML=`<h1>Hola, ${esc(firstName(u.name))}</h1>${SW}
@@ -850,6 +935,147 @@ function alertHTML(u,b){
   const over=overLimit(scope);
   if(over.length)out.push(`${u.role==='rh'?'En la empresa':'En tu equipo'}, ${over.length===1?'1 persona tiene':over.length+' personas tienen'} más de ${ACUM} días acumulados: ${over.map(p=>`<strong>${esc(p.name)}</strong> (${num(bal(p.id).avail)})`).join(', ')}.`);
   return out.map(t=>`<div class="alert" role="alert">${ICON_W}<div>${t}</div></div>`).join('');
+}
+
+/* ======================= Inicio (muro), organigrama y módulos =======================
+   Por ahora solo los correos de CONFIG.preview ven el Inicio y el Organigrama.
+   Publican en el muro: RH y quienes estén en CONFIG.preview. Lo que se retira queda en la lista como "Retirado". */
+const isPrev=()=>(CONFIG.preview||[]).includes(V.user);
+const canMuro=()=>isPrev()||me()?.role==='rh';
+const MURO_T={aviso:{n:'Aviso importante',c:'#B3242D'},comunicado:{n:'Comunicado',c:'#0D6174'},actividad:{n:'Actividad',c:'#C2255C'},reconocimiento:{n:'Reconocimiento',c:'#A86C12'},valor:{n:'Valor organizacional',c:'#8A4F9E'}};
+const ICO={home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  vac:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
+  pol:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  org:'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/>',
+  muro:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'};
+const svgI=(k,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg>`;
+const nl=t=>esc(t).replace(/\n/g,'<br>');
+const safeUrl=u=>{u=String(u||'').trim();if(!u)return'';if(/^(https?:|mailto:)/i.test(u))return u;if(/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(u))return 'https://'+u;return''};
+function muroParse(items){return (items||[]).map(i=>{const f=i.fields;return{id:'M'+i.id,spId:i.id,title:f.Title||'',tipo:MURO_T[f.Tipo]?f.Tipo:'comunicado',text:f.Texto||'',link:f.Enlace||'',linkTxt:f.TextoEnlace||'',
+  img:f.ImagenId||'',imgName:f.ImagenNombre||'',car:f.Carrusel===true,imp:f.Importante===true,from:f.Desde?rd(f.Desde):'',to:f.Hasta?rd(f.Hasta):'',ord:+f.Orden||0,st:f.Estado||'Publicado',
+  by:i.createdBy?.user?.displayName||'',created:Date.parse(i.createdDateTime)||0}})}
+const muroSort=(a,b)=>(b.imp-a.imp)||((a.ord||999)-(b.ord||999))||(b.created-a.created);
+const muroOn=x=>x.st==='Publicado'&&(!x.from||x.from<=TK)&&(!x.to||x.to>=TK);
+const muroLive=()=>(S.muro||[]).filter(muroOn).sort(muroSort);
+function muroState(x){if(x.st==='Retirado')return['cancel','Retirado'];if(x.from&&x.from>TK)return['jefatura','Programado'];if(x.to&&x.to<TK)return['cancel','Vencido'];return['ok','Publicado']}
+/* Imágenes: se pide a SharePoint el enlace temporal de descarga y se pone como fondo */
+G.mimg={};
+async function muroPaint(){
+  const put=()=>document.querySelectorAll('[data-mimg]').forEach(el=>{const u=G.mimg[el.dataset.mimg];if(u&&u!=='x'&&!el.dataset.on){el.style.backgroundImage=`url("${u}")`;el.dataset.on=1}});
+  put();const need=[...new Set([...document.querySelectorAll('[data-mimg]')].map(el=>el.dataset.mimg))].filter(k=>k&&!G.mimg[k]);if(!need.length)return;
+  await G.drivesReady;if(!G.muroDrive)return;
+  await Promise.all(need.map(async k=>{try{G.mimg[k]=(await gx('GET',`/drives/${G.muroDrive}/items/${k}`))['@microsoft.graph.downloadUrl']||'x'}catch(e){G.mimg[k]='x'}}));put();
+}
+/* Achica fotos grandes antes de subirlas (máximo 1920 px), para que el inicio cargue rápido */
+async function shrinkImg(file,max=1920){
+  if(!/^image\/(jpeg|png|webp)$/i.test(file.type))return file;
+  const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)return file;
+  const k=Math.min(1,max/Math.max(bmp.width,bmp.height));if(k===1&&file.size<1.5e6)return file;
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return bl?new File([bl],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file;
+}
+const ARR=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="${d}"/></svg>`;
+
+/* ---------- Inicio ---------- */
+function vHome(){
+  const u=me(),b=bal(u.id),live=muroLive(),slides=live.filter(x=>x.car),wall=live.filter(x=>!x.car&&x.tipo!=='valor'),vals=live.filter(x=>x.tipo==='valor'&&!x.car);
+  const hoy=cap(new Intl.DateTimeFormat('es-CR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(TODAY));
+  if(V.ci==null||V.ci>=slides.length)V.ci=0;
+  const slide=(x,i)=>{const t=MURO_T[x.tipo],lk=safeUrl(x.link);return `<article class="slide ${i===V.ci?'on':''} ${x.img?'hasimg':''}" style="--c:${t.c}" aria-hidden="${i!==V.ci}">
+    ${x.img?`<div class="sbg" data-mimg="${esc(x.img)}"></div>`:''}<div class="sin"><span class="chip">${x.imp?'★ ':''}${t.n}</span><h2>${esc(x.title)}</h2>${x.text?`<p>${nl(x.text)}</p>`:''}
+    ${lk?`<a class="btn primary" href="${esc(lk)}" target="_blank" rel="noopener">${esc(x.linkTxt||'Ver más')}</a>`:''}</div></article>`};
+  const car=slides.length?`<section class="car" id="car" aria-roledescription="carrusel" aria-label="Mensajes destacados">${slides.map(slide).join('')}
+    ${slides.length>1?`<button class="carr l" data-act="carPrev" aria-label="Anterior">${ARR('m15 18-6-6 6-6')}</button><button class="carr r" data-act="carNext" aria-label="Siguiente">${ARR('m9 18 6-6-6-6')}</button>
+    <div class="dots">${slides.map((_,i)=>`<button class="dot" data-act="carDot" data-i="${i}" aria-label="Mensaje ${i+1}" aria-current="${i===V.ci}"></button>`).join('')}</div>`:''}</section>`
+   :`<section class="car"><article class="slide on" style="--c:#0D6174"><div class="sin"><span class="chip">Bienvenida</span><h2>Bienvenidos a la intranet de Grupo Garrett</h2><p>Aquí vas a encontrar los mensajes importantes de la empresa, tus vacaciones y permisos, las políticas internas y el organigrama.</p>${canMuro()?'<button class="btn primary" data-sec="muro">Publicar el primer mensaje</button>':''}</div></article></section>`;
+  const pc=polPendCount()+capPendCount();
+  const MODS=[['vac','Vacaciones y permisos','Pide vacaciones, permisos y permisos especiales, y revisa tu saldo.','#0D6174',`${num(b.avail)} ${Math.abs(b.avail)===1?'día disponible':'días disponibles'}`],
+    ['pol','Políticas, manuales y procedimientos','Lee las políticas internas y completa tus capacitaciones.','#8A4F9E',pc?`${pc} ${pc===1?'pendiente':'pendientes'}`:'Estás al día'],
+    ['org','Organigrama','Quién es quién en la oficina y cómo está organizado cada equipo.','#A86C12',`${S.people.length} personas`],
+    ...(canMuro()?[['muro','Muro de inicio','Publica mensajes, comunicados, actividades e imágenes del carrusel.','#C2255C',`${live.length} ${live.length===1?'publicado':'publicados'}`]]:[])];
+  const mods=`<div class="hmods">${MODS.map(([id,n,d,c,st])=>`<button class="hmod" data-sec="${id}" style="--c:${c}"><span class="mi">${svgI(id,28)}</span><span class="mt"><strong>${n}</strong><span>${d}</span></span><span class="mf"><em>${st}</em><span class="go">Abrir <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>`).join('')}</div>`;
+  const wcard=x=>{const t=MURO_T[x.tipo],lk=safeUrl(x.link);return `<article class="wcard ${x.imp?'imp':''}" style="--c:${t.c}">${x.img?`<div class="wimg" data-mimg="${esc(x.img)}"></div>`:''}<div class="wb"><span class="chip">${x.imp?'★ ':''}${t.n}</span><h3>${esc(x.title)}</h3>${x.text?`<p>${nl(x.text)}</p>`:''}
+    <div class="wf"><span>${fL(x.from||K(new Date(x.created)))}</span>${lk?`<a class="lnk" href="${esc(lk)}" target="_blank" rel="noopener">${esc(x.linkTxt||'Ver más')} ›</a>`:''}</div></div></article>`};
+  return `<section class="hhero"><div><span>${hoy}</span><h1>Hola, ${esc(firstName(u.name))}</h1><p>Bienvenido a la intranet de Grupo Garrett.</p></div>${canMuro()?`<button class="btn" data-sec="muro">${svgI('muro',16)} Administrar muro</button>`:''}</section>
+  ${car}
+  <h2 class="hsec">¿A dónde quieres ir?</h2>${mods}
+  ${wall.length?`<h2 class="hsec">Comunicados y actividades</h2><div class="wgrid">${wall.map(wcard).join('')}</div>`:''}
+  ${vals.length?`<h2 class="hsec">Nuestros valores</h2><div class="vgrid">${vals.map(x=>`<article class="vtile">${x.img?`<div class="vimg" data-mimg="${esc(x.img)}"></div>`:`<span class="vi">${esc((x.title||'?')[0].toUpperCase())}</span>`}<h3>${esc(x.title)}</h3>${x.text?`<p>${nl(x.text)}</p>`:''}</article>`).join('')}</div>`:''}`;
+}
+function carStop(){clearInterval(G.carT);G.carT=null}
+function carGo(n){const ss=[...document.querySelectorAll('#car .slide')];if(!ss.length)return;V.ci=((n%ss.length)+ss.length)%ss.length;
+  ss.forEach((el,i)=>{el.classList.toggle('on',i===V.ci);el.setAttribute('aria-hidden',i!==V.ci)});document.querySelectorAll('#car .dot').forEach((d,i)=>d.setAttribute('aria-current',i===V.ci))}
+function carMount(){carStop();const c=document.getElementById('car');if(!c||c.querySelectorAll('.slide').length<2)return;
+  G.carT=setInterval(()=>{if(!document.body.contains(c)){carStop();return}if(c.matches(':hover')||document.hidden)return;carGo((V.ci||0)+1)},7000);
+  if(c.dataset.sw)return;c.dataset.sw=1;let x0=null;c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)carGo((V.ci||0)+(dx<0?1:-1))},{passive:true})}
+
+/* ---------- Administrar el muro (RH y CONFIG.preview) ---------- */
+function vMuro(){
+  if(!G.listIds.muro)return `<div class="soon"><h2>Muro de inicio</h2><p>${me().role==='rh'?'Se están creando la lista y la biblioteca del muro en SharePoint. Recarga la página en un momento.':'Todavía no está listo. Pide a RH que abra la página una vez.'}</p></div>`;
+  const e=V.mEd,all=[...(S.muro||[])].sort((a,b)=>b.created-a.created);
+  const opts=Object.entries(MURO_T).map(([k,t])=>`<option value="${k}" ${e&&e.tipo===k?'selected':''}>${t.n}</option>`).join('');
+  const form=e?`<div class="box mform"><h2>${e.spId?'Editar mensaje':'Nuevo mensaje'}</h2>
+    <div class="two"><label class="f"><span>Tipo</span><select id="mTipo">${opts}</select></label><label class="f"><span>Orden (opcional)</span><input id="mOrd" type="number" min="0" step="1" value="${e.ord||''}" placeholder="1 sale primero"></label></div>
+    <label class="f"><span>Título</span><input id="mTitle" maxlength="120" value="${esc(e.title||'')}" placeholder="Ej.: Celebramos 20 años"></label>
+    <label class="f"><span>Mensaje</span><textarea id="mText" rows="4" maxlength="1500" placeholder="Lo que quieres que lean los colaboradores">${esc(e.text||'')}</textarea></label>
+    <div class="f"><span>Imagen (opcional)</span>${e.img?`<div class="mcur"><div class="mthumb" data-mimg="${esc(e.img)}"></div><label class="chk2" style="margin:0"><input type="checkbox" id="mNoImg"> Quitar esta imagen</label></div>`:''}<input id="mImg" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">Para el carrusel se ve mejor una imagen horizontal (por ejemplo 1600 × 600).</small></div>
+    <div class="two"><label class="f"><span>Enlace (opcional)</span><input id="mLink" value="${esc(e.link||'')}" placeholder="https://…"></label><label class="f"><span>Texto del botón</span><input id="mLinkTxt" maxlength="40" value="${esc(e.linkTxt||'')}" placeholder="Ver más"></label></div>
+    <div class="two"><label class="f"><span>Mostrar desde (opcional)</span><input id="mFrom" type="date" value="${e.from||''}"></label><label class="f"><span>Hasta (opcional)</span><input id="mTo" type="date" value="${e.to||''}"></label></div>
+    <label class="chk2"><input type="checkbox" id="mCar" ${e.car?'checked':''}> Mostrar en el carrusel de arriba</label>
+    <label class="chk2"><input type="checkbox" id="mImp" ${e.imp?'checked':''}> Marcar como importante (sale primero)</label>
+    <div class="macts"><button class="btn" data-act="muroCancel">Cancelar</button><button class="btn primary" data-act="muroSave">${e.spId?'Guardar cambios':'Publicar'}</button></div></div>`
+   :`<div class="bar"><p class="note" style="margin:0">Lo que publiques aquí sale en la página de inicio.${isPrev()?'':' Por ahora el inicio solo lo ve Ian; cuando se abra a todos, lo verá toda la oficina.'}</p><button class="btn primary" data-act="muroNew">Nuevo mensaje</button></div>`;
+  const row=x=>{const [pc,pl]=muroState(x),t=MURO_T[x.tipo];return `<li>${x.img?`<div class="mthumb" data-mimg="${esc(x.img)}"></div>`:`<div class="mthumb none" style="--c:${t.c}">${svgI('muro',18)}</div>`}<div class="main"><strong>${esc(x.title)}</strong>
+    <p>${[t.n,x.car?'Carrusel':'',x.imp?'Importante':'',x.from||x.to?`Del ${x.from?fD(x.from):'inicio'} al ${x.to?fD(x.to):'—'}`:'',x.by?'Publicó '+esc(x.by):''].filter(Boolean).join(' · ')}</p></div>
+    <span class="pill ${pc}">${pl}</span><button class="lnk" data-act="muroEdit" data-id="${x.id}">Editar</button>${x.st==='Retirado'?`<button class="lnk" data-act="muroRepub" data-id="${x.id}">Volver a publicar</button>`:`<button class="lnk red" data-act="muroRetire" data-id="${x.id}">Retirar</button>`}</li>`};
+  return `${form}<div class="section" style="margin-top:${e?34:18}px"><h2>Mensajes</h2><ul class="rows">${all.map(row).join('')||'<li><p class="empty">Todavía no hay mensajes. Toca <strong>Nuevo mensaje</strong> para publicar el primero.</p></li>'}</ul></div>`;
+}
+function muroSave(){
+  const g=id=>document.getElementById(id),e=V.mEd;if(!e)return;
+  const title=(g('mTitle').value||'').trim();if(!title){toast('Ponle un título al mensaje.');return}
+  const from=g('mFrom').value||'',to=g('mTo').value||'';if(from&&to&&to<from){toast('La fecha "hasta" debe ser después de "desde".');return}
+  const link=(g('mLink').value||'').trim();if(link&&!safeUrl(link)){toast('El enlace no es válido. Debe empezar con https://');return}
+  const file=g('mImg').files[0];if(file&&!/^image\/(jpeg|png|webp)$/i.test(file.type)){toast('La imagen debe ser JPG, PNG o WEBP.');return}
+  const vals={Title:title,Tipo:g('mTipo').value,Texto:(g('mText').value||'').trim(),Enlace:link,TextoEnlace:(g('mLinkTxt').value||'').trim(),
+    Carrusel:g('mCar').checked,Importante:g('mImp').checked,Desde:from?wd(from):null,Hasta:to?wd(to):null,Orden:+g('mOrd').value||0,Estado:e.st||'Publicado'},noImg=!!g('mNoImg')?.checked;
+  act(async()=>{let img=noImg?'':e.img||'',imgName=img?e.imgName||'':'';
+    if(file){await G.drivesReady;if(!G.muroDrive)throw new Error('falta la biblioteca "Muro imagenes". Pide a RH que abra la página una vez.');
+      const f2=await shrinkImg(file);toast('Subiendo imagen…');const it=await uploadFile(G.muroDrive,`muro-${Date.now()}-${f2.name.replace(/[^\w.-]+/g,'_')}`,f2);img=it?.id||'';imgName=file.name}
+    const fields={...vals,ImagenId:img,ImagenNombre:imgName};
+    if(e.spId)await setItem('muro',e.spId,fields);else await addItem('muro',fields);V.mEd=null},e.spId?'Mensaje actualizado.':'Mensaje publicado.');
+}
+
+/* ---------- Organigrama (se arma solo con la lista Personal: cada persona cuelga de su jefatura) ---------- */
+const OCOL=['#0D6174','#8A4F9E','#C2255C','#A86C12','#2F7D4F','#3D5A98','#B3542D','#5C6B73'];
+const dcol=d=>{if(!d||d==='Sin departamento')return '#5C6B73';let h=0;for(const ch of String(d))h=(h*31+ch.charCodeAt(0))>>>0;return OCOL[h%OCOL.length]};
+const ini=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+function vOrg(){const f=V.org=V.org||{view:window.innerWidth<700?'dept':'tree',q:'',closed:new Set()};
+  return `<div class="otools"><div class="seg lg" role="radiogroup">${[['tree','Árbol'],['dept','Por departamento']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${f.view===k}" data-oview="${k}">${l}</button>`).join('')}</div>
+    <input id="orgQ" data-org="q" type="search" placeholder="Buscar persona o departamento" value="${esc(f.q)}"></div>
+    <p class="note" style="margin:-4px 0 16px">Se arma solo con la lista de Personal: cada persona aparece debajo de su jefatura. Para cambiarlo, RH edita la jefatura de la persona en <strong>Personal</strong>.</p>
+    <div id="orgBody">${orgBody()}</div>`}
+function orgBody(){
+  const f=V.org,ppl=S.people,ids=new Set(ppl.map(p=>p.id)),q=lc(f.q);
+  const hit=p=>!q||lc(p.name).includes(q)||lc(p.dept).includes(q);
+  const kids=id=>ppl.filter(p=>p.boss===id&&p.id!==id).sort((a,b)=>a.name.localeCompare(b.name));
+  const card=(p,extra='')=>`<div class="onode ${q?(hit(p)?'hit':'dim'):''}" style="--c:${dcol(p.dept)}"><span class="av">${esc(ini(p.name))}</span><div class="ot"><strong>${esc(p.name)}</strong><span>${esc(p.dept||'Sin departamento')}</span><em>${ROLES[p.role]||''}</em></div>${extra}</div>`;
+  if(f.view==='dept'){
+    return `<div class="dgrid">${depts().map(d=>{const m=ppl.filter(p=>(p.dept||'Sin departamento')===d).sort((a,b)=>(kids(b.id).length>0)-(kids(a.id).length>0)||a.name.localeCompare(b.name)),dh=q&&lc(d).includes(q);
+      if(q&&!dh&&!m.some(hit))return'';
+      return `<section class="dcol" style="--c:${dcol(d)}"><h3>${esc(d)} <span>${m.length}</span></h3>${m.map(p=>`<div class="drow ${q&&!dh?(hit(p)?'hit':'dim'):''}"><span class="av">${esc(ini(p.name))}</span><div><strong>${esc(p.name)}</strong><span>${ROLES[p.role]||''}${p.boss&&who(p.boss)?' · reporta a '+esc(who(p.boss).name):''}</span></div></div>`).join('')}</section>`}).join('')||'<p class="empty">No hay resultados.</p>'}</div>`}
+  const seen=new Set();
+  const node=p=>{if(seen.has(p.id))return'';seen.add(p.id);const k=kids(p.id).filter(c=>!seen.has(c.id)),cl=f.closed.has(p.id)&&!q;
+    const tog=k.length?`<button class="otog" data-otog="${esc(p.id)}" aria-expanded="${!cl}" title="${cl?'Mostrar':'Ocultar'} su equipo">${cl?'+':'−'} ${k.length}</button>`:'';
+    return `<li>${card(p,tog)}${k.length&&!cl?`<ul>${k.map(node).join('')}</ul>`:''}</li>`};
+  const roots=ppl.filter(p=>!p.boss||!ids.has(p.boss)||p.boss===p.id).sort((a,b)=>kids(b.id).length-kids(a.id).length||a.name.localeCompare(b.name));
+  const lead=roots.filter(p=>kids(p.id).length),solo=roots.filter(p=>!kids(p.id).length);
+  let html=lead.length?`<div class="otree"><ul>${lead.map(node).join('')}</ul></div>`:'';
+  /* quienes no cuelgan de nadie del árbol (por ejemplo, jefaturas que se reportan entre sí) */
+  const reach=new Set(),walk=p=>{if(reach.has(p.id))return;reach.add(p.id);kids(p.id).forEach(walk)};lead.forEach(walk);
+  const rest=ppl.filter(p=>!reach.has(p.id)&&!solo.includes(p));
+  if(solo.length||rest.length)html+=`<h3 class="hsec" style="font-size:16px">Sin jefatura asignada</h3><div class="osolo">${[...solo,...rest].map(p=>card(p)).join('')}</div>`;
+  return html||'<p class="empty">Todavía no hay personas en la lista Personal.</p>';
 }
 
 /* ======================= Gestión de políticas internas ======================= */
@@ -1977,6 +2203,15 @@ document.addEventListener('click',e=>{
     case'polBack':V.polDet=null;render();break;
     case'polRead':V.read={id,test:false};render();window.scrollTo({top:0});break;
     case'polView':V.read={id,review:true};render();window.scrollTo({top:0});break;
+    case'carPrev':carGo((V.ci||0)-1);carMount();break;
+    case'carNext':carGo((V.ci||0)+1);carMount();break;
+    case'carDot':carGo(+a.dataset.i);carMount();break;
+    case'muroNew':V.mEd={tipo:'comunicado',st:'Publicado'};render();window.scrollTo({top:0});break;
+    case'muroEdit':{const x=(S.muro||[]).find(m=>m.id===id);if(x){V.mEd={...x};render();window.scrollTo({top:0})}break}
+    case'muroCancel':V.mEd=null;render();break;
+    case'muroSave':muroSave();break;
+    case'muroRetire':{const x=(S.muro||[]).find(m=>m.id===id);if(!x||!armed(a,'¿Retirar? Toca otra vez'))return;act(()=>setItem('muro',x.spId,{Estado:'Retirado'}),'Retirado. Ya no sale en el inicio; queda en la lista por si lo quieres volver a publicar.');break}
+    case'muroRepub':{const x=(S.muro||[]).find(m=>m.id===id);if(x)act(()=>setItem('muro',x.spId,{Estado:'Publicado'}),'Publicado otra vez.');break}
     case'polTest':V.read={id,test:true,tdone:new Set()};render();window.scrollTo({top:0});break;
     case'polExit':V.read=null;render();break;
     case'polSkip':if(V.read){V.read.left=0;V.read.end=true;updReader()}break;
@@ -2051,6 +2286,14 @@ document.addEventListener('change',e=>{if(e.target.id==='teamView'){V.team=e.tar
 document.addEventListener('click',e=>{const b=e.target.closest('[data-estipo]');if(!b)return;const t=b.dataset.estipo,es=V.es=V.es||{tipo:'',par:'',note:''};es.tipo=t;if(t!=='Fallecimiento')es.par='';
   if(t==='Cumpleaños'&&!V.pf.esK){const bd=me()?.bday,k=bd?`${TODAY.getFullYear()}-${bd}`:'';if(k&&K(P(k))===k&&k>=TK&&isBiz(k))V.pf.esK=k}render()});
 document.addEventListener('input',e=>{const k=e.target.dataset?.es;if(!k)return;V.es[k]=e.target.value;if(k==='par')render()});
+/* Organigrama: vista, buscar y abrir/cerrar equipos. El logo lleva al Inicio (vista nueva). */
+document.addEventListener('click',e=>{
+  if(e.target.closest('.top img')&&G.account&&S.people?.length&&me()&&isPrev()){V.sec='home';V.read=null;V.cap=null;render();window.scrollTo({top:0});return}
+  const ov=e.target.closest('[data-oview]');if(ov){V.org.view=ov.dataset.oview;render();return}
+  const ot=e.target.closest('[data-otog]');if(ot){const s=V.org.closed,k=ot.dataset.otog;s.has(k)?s.delete(k):s.add(k);const b=document.getElementById('orgBody');if(b)b.innerHTML=orgBody();return}
+  if(e.target.closest('.hmod,.hhero [data-sec],.slide [data-sec]'))window.scrollTo({top:0});
+});
+document.addEventListener('input',e=>{if(e.target.dataset?.org!=='q')return;V.org.q=e.target.value;const b=document.getElementById('orgBody');if(b)b.innerHTML=orgBody()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.picker){V.picker=null;render()}});
 /* ---------- No perder lo que se está escribiendo ----------
    1) Los refrescos automáticos guardan y devuelven lo escrito en los formularios.
