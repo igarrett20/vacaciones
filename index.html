@@ -149,6 +149,15 @@ h2{font-size:17px;margin:0 0 12px}
 .kind{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:5px;padding:1px 6px;margin-right:8px;vertical-align:1px}
 .kind.v{background:var(--brand-soft);color:var(--brand)}
 .kind.e{background:#DDF1EC;color:#1F7A6A}
+.kind.sg{background:#B3242D;color:#fff}
+.sgsw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.sgsw button{appearance:none;border:1.5px solid var(--line-strong);background:#fff;border-radius:10px;padding:9px 8px;font-weight:600;font-size:13.5px;cursor:pointer;color:var(--muted)}
+.sgsw button[aria-checked="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.sgsw button.red[aria-checked="true"]{border-color:#B3242D;background:#B3242D;color:#fff}
+.sgban{display:grid;gap:2px;background:#FBE7E8;border:2px solid #B3242D;border-radius:10px;padding:10px 12px;margin:0 0 12px;color:#7A1A20;font-size:13.5px}
+.sgban strong{font-size:16px;letter-spacing:.02em;color:#B3242D}
+.tagx.sg{background:#B3242D;color:#fff}
+.btn.sgbtn{background:#B3242D;border-color:#B3242D}.btn.sgbtn:hover{background:#8E1C23}
 .kind.p{background:var(--sunk);color:var(--muted);border:1px solid var(--line)}
 .acts{display:flex;gap:8px;align-items:center}
 .acts input{width:190px}
@@ -822,7 +831,7 @@ function calWanted(){
   S.reqs.filter(r=>r.emp===u.id&&r.status==='ok').forEach(r=>{
     runsOf([...r.days].sort((a,b)=>a.k.localeCompare(b.k)),u.id).forEach(g=>{let blk=[];
       const flush=()=>{if(!blk.length)return;const a=blk[0].k,b=blk.at(-1).k;
-        out.push({key:`V${r.spId}|${a}|${b}`,subject:'Vacaciones',start:a+'T00:00:00',end:addD(b,1)+'T00:00:00',allDay:true,showAs:'oof'});blk=[]};
+        out.push({key:`V${r.spId}|${a}|${b}`,subject:isSG(r)?'Permiso sin goce de salario':'Vacaciones',start:a+'T00:00:00',end:addD(b,1)+'T00:00:00',allDay:true,showAs:'oof'});blk=[]};
       g.forEach(d=>{if(d.p==='full'){blk.push(d);return}flush();const[h1,h2]=d.p==='am'?[8,12]:[13,17];
         out.push({key:`V${r.spId}|${d.k}|${d.p}`,subject:`Vacaciones (${d.p==='am'?'mañana':'tarde'})`,start:tAt(d.k,h1),end:tAt(d.k,h2),allDay:false,showAs:'oof'})});
       flush()})});
@@ -1746,22 +1755,28 @@ function paint(){
   });
 }
 const PARTS=[['full','Día'],['am','8–12'],['pm','1–5']];
+/* Sin goce de salario: la persona lo elige con un botón; todos los días van sin goce y no se rebajan de vacaciones */
+const spOf=(days,b,u)=>V.vsg?days.map(d=>({...d,unpaid:dv(d.p),adv:0})):splitPaid(days,b.free,u.start);
+const isSG=x=>x&&x.id?.[0]==='V'&&x.unpaid>0&&x.unpaid>=total(x.days);
+const sgSwitch=()=>`<div class="sgsw" role="radiogroup" aria-label="Tipo de solicitud"><button type="button" role="radio" aria-checked="${!V.vsg}" data-vsg="0">Vacaciones (con goce)</button><button type="button" role="radio" class="red" aria-checked="${!!V.vsg}" data-vsg="1">Sin goce de salario</button></div>
+  ${V.vsg?`<div class="sgban"><strong>SIN GOCE DE SALARIO</strong><span>Estos días no se pagan y no se rebajan de tus vacaciones. Tu jefatura y RH lo verán claramente al aprobar.</span></div>`:''}`;
+function sgCard(json){const j=JSON.parse(json);j.body.splice(1,0,{type:'Container',style:'attention',bleed:true,items:[{type:'TextBlock',text:'⚠ SIN GOCE DE SALARIO',weight:'Bolder',size:'Large',color:'Attention',wrap:true},{type:'TextBlock',text:'Estos días NO se pagan y NO se rebajan de vacaciones.',weight:'Bolder',wrap:true}]});return JSON.stringify(j)}
 function renderPick(){
   const el=document.getElementById('pick');if(!el)return;
   const u=me(),b=bal(u.id),boss=who(u.boss);
   const days=[...V.sel].map(([k,p])=>({k,p})).sort((a,c)=>a.k.localeCompare(c.k));
-  if(!days.length){el.innerHTML=`<h2>Pedir vacaciones</h2><p class="muted small" style="margin:0">Elige los días en el calendario. Luego puedes cambiar cualquier día a medio día: mañana (8 a 12) o tarde (1 a 5).</p><p class="note">${b.free>0?`Tienes ${dias(b.free)} disponibles. Si pides más, tu saldo queda en negativo (días adelantados).`:'No tienes días disponibles. Lo que pidas queda como días adelantados y tu saldo en negativo.'}</p>`;return}
-  const t=total(days),sp=splitPaid(days,b.free,u.start),unpaid=sp.reduce((a,d)=>a+d.unpaid,0),adv=sp.reduce((a,d)=>a+d.adv,0),after=b.free-(t-unpaid);
+  if(!days.length){el.innerHTML=`<h2>${V.vsg?'Pedir días sin goce de salario':'Pedir vacaciones'}</h2>${sgSwitch()}<p class="muted small" style="margin:0">Elige los días en el calendario. Luego puedes cambiar cualquier día a medio día: mañana (8 a 12) o tarde (1 a 5).</p><p class="note">${V.vsg?'No se rebajan de tus vacaciones.':b.free>0?`Tienes ${dias(b.free)} disponibles. Si pides más, tu saldo queda en negativo (días adelantados).`:'No tienes días disponibles. Lo que pidas queda como días adelantados y tu saldo en negativo.'}</p>`;return}
+  const t=total(days),sp=spOf(days,b,u),unpaid=sp.reduce((a,d)=>a+d.unpaid,0),adv=sp.reduce((a,d)=>a+d.adv,0),after=b.free-(t-unpaid);
   const upd=sp.filter(d=>d.unpaid>0);
-  el.innerHTML=`<div class="bar" style="margin:0"><h2 style="margin:0">Pedir vacaciones</h2><button class="lnk" data-act="clear">Quitar todo</button></div>
-  <ul class="pick">${sp.map(d=>`<li><span class="d">${fD(d.k)}${d.k<TK?' <span class="tagx past">ya pasó</span>':''}${d.adv?` <span class="tagx adv">${d.adv<dv(d.p)?'½ ':''}adelantado</span>`:''}${d.unpaid?` <span class="tagx">${d.unpaid<dv(d.p)?'½ ':''}sin goce</span>`:''}</span><div class="seg" role="radiogroup">${PARTS.map(([v,l])=>`<button type="button" role="radio" aria-checked="${v===d.p}" data-part="${d.k}" data-v="${v}">${l}</button>`).join('')}</div><button class="x" data-act="rm" data-k="${d.k}" aria-label="Quitar">×</button></li>`).join('')}</ul>
+  el.innerHTML=`<div class="bar" style="margin:0"><h2 style="margin:0">${V.vsg?'Pedir días sin goce de salario':'Pedir vacaciones'}</h2><button class="lnk" data-act="clear">Quitar todo</button></div>${sgSwitch()}
+  <ul class="pick">${sp.map(d=>`<li><span class="d">${fD(d.k)}${d.k<TK?' <span class="tagx past">ya pasó</span>':''}${d.adv?` <span class="tagx adv">${d.adv<dv(d.p)?'½ ':''}adelantado</span>`:''}${d.unpaid?` <span class="tagx ${V.vsg?'sg':''}">${d.unpaid<dv(d.p)?'½ ':''}sin goce</span>`:''}</span><div class="seg" role="radiogroup">${PARTS.map(([v,l])=>`<button type="button" role="radio" aria-checked="${v===d.p}" data-part="${d.k}" data-v="${v}">${l}</button>`).join('')}</div><button class="x" data-act="rm" data-k="${d.k}" aria-label="Quitar">×</button></li>`).join('')}</ul>
   ${(()=>{const pd=days.filter(d=>d.k<TK);return pd.length?`<p class="warn soft past"><strong>${pd.length===1?'Elegiste un día que ya pasó':`Elegiste ${pd.length} días que ya pasaron`}:</strong> ${pd.map(d=>fD(d.k)).join(', ')}. Úsalo solo para registrar vacaciones que ya tomaste. Tu jefatura y RH verán que ${pd.length===1?'es un día pasado':'son días pasados'}.</p>`:''})()}
   <div class="sum"><span>Total</span><strong>${dias(t)}</strong></div>
   <div class="sum" style="margin:0;padding-top:0;border:0"><span>Te quedarían</span><strong ${after<0?'class="neg"':''}>${dias(after)}</strong></div>
   ${adv?`<p class="warn soft adv"><strong>${dias(adv)} por adelantado.</strong> Hoy no te alcanzan, así que tu saldo quedaría en ${num(after)}. Quedas al día el ${fD(coverDate(u,-after))}. Tu jefatura y RH lo verán en la solicitud y en el correo.</p>`:''}
-  ${unpaid?`<p class="warn soft">${b.free>0?`Solo te alcanzan ${dias(b.free)}${b.pending?` (tienes ${dias(b.pending)} en aprobación)`:''}.`:'No te quedan días disponibles.'} ${upd.length===1?'El siguiente día contará':'Los siguientes '+dias(unpaid)+' contarán'} como <strong>vacaciones sin goce de salario</strong>: ${upd.map(d=>fD(d.k)+(d.unpaid<dv(d.p)?' (medio día)':'')).join(', ')}.</p>`:''}
+  ${unpaid&&!V.vsg?`<p class="warn soft">${b.free>0?`Solo te alcanzan ${dias(b.free)}${b.pending?` (tienes ${dias(b.pending)} en aprobación)`:''}.`:'No te quedan días disponibles.'} ${upd.length===1?'El siguiente día contará':'Los siguientes '+dias(unpaid)+' contarán'} como <strong>vacaciones sin goce de salario</strong>: ${upd.map(d=>fD(d.k)+(d.unpaid<dv(d.p)?' (medio día)':'')).join(', ')}.</p>`:''}
   <label class="f" style="margin-top:4px"><span>Nota para tu jefatura (opcional)</span><input id="vnote" value="${esc(V.vnote)}" placeholder="Ej.: viaje familiar"></label>
-  <button class="btn primary wide" data-act="sendVac">${unpaid?'Enviar con días sin goce':'Enviar solicitud'}</button>
+  <button class="btn primary wide ${V.vsg?'sgbtn':''}" data-act="sendVac">${V.vsg?'Enviar solicitud SIN GOCE de salario':unpaid?'Enviar con días sin goce':'Enviar solicitud'}</button>
   <p class="note">${u.boss?(u.role==='rh'?`La aprueba ${esc(boss?.name||'tu jefatura')}.`:`La aprueba ${esc(boss?.name||'tu jefatura')} y luego RH.`):'La aprueba RH.'} Te llegará el resultado por Teams.</p>`;
 }
 
@@ -1929,7 +1944,7 @@ function itemRow(x){if(x.id[0]==='E')return espRow(x);const u=me(),isV=x.id[0]==
   const amt=isV?`${dias(total(x.days))}${advOf(x)?` <span class="tagx adv">${num(advOf(x))} adelantado${advOf(x)>1?'s':''}</span>`:''}${x.unpaid?` <span class="tagx">${num(x.unpaid)} sin goce</span>`:''}`:`${hrs(x.hours)}`;
   const pill=isV?STATUS[x.status]:(x.status==='ok'&&x.repaid?'Repuesto':STATUS[x.status].replace('Aprobada','Aprobado').replace('Rechazada','Rechazado').replace('Cancelada','Cancelado'));
   const can=u.role==='rh'&&isPend(x.status)?`<button class="lnk red" data-act="${isV?'cancelReq':'cancelPerm'}" data-id="${x.id}">Cancelar</button>`:'';
-  return `<li><div class="main"><strong><span class="kind ${isV?'v':'p'}">${isV?'Vacaciones':'Permiso'}</span>${head}</strong><p>${sub}</p></div><span class="amt">${amt}</span><span class="pill ${x.status}">${pill}</span>${can}</li>`}
+  return `<li><div class="main"><strong><span class="kind ${isSG(x)?'sg':isV?'v':'p'}">${isSG(x)?'Sin goce de salario':isV?'Vacaciones':'Permiso'}</span>${head}</strong><p>${sub}</p></div><span class="amt">${amt}</span><span class="pill ${x.status}">${pill}</span>${can}</li>`}
 function pendBox(t){const all=myItems().filter(x=>x.id[0]===t),pend=all.filter(x=>isPend(x.status)).sort((a,b)=>b.created-a.created);
   const name=t==='V'?'vacaciones':t==='E'?'permisos especiales':'permisos';
   return `<div class="section"><div class="bar"><h2>${t==='V'?'Solicitudes':t==='E'?'Permisos especiales':'Permisos'} en aprobación</h2>${all.length?`<button class="btn sm" data-tab="mis" data-mft="${t}">Ver todas (${all.length})</button>`:''}</div>
@@ -1957,7 +1972,7 @@ function vAprob(){
     const cl=isV?clashes(x):[];
     const acts=`<a class="btn sm primary" href="${CONFIG.teamsAprobaciones}" target="_blank" rel="noopener">Abrir en Teams</a>`,_old=V.rejecting===x.id?`<input id="why" placeholder="Motivo (opcional)"><button class="btn sm" data-act="noCancel">Volver</button><button class="btn sm danger" data-act="noOk" data-id="${x.id}">Rechazar</button>`
       :`<button class="btn sm" data-act="no" data-id="${x.id}">Rechazar</button><button class="btn sm primary" data-act="yes" data-id="${x.id}">Aprobar</button>`;
-    return `<li><div class="main"><strong>${esc(e.name)}, ${isV?'vacaciones':'permiso'}</strong><p>${det}${extra}</p>${cl.length?`<p class="clash">⚠ Esos días también sale: ${cl.map(esc).join('; ')}</p>`:''}</div><span class="amt">${isV?dias(total(x.days)):hrs(x.hours)}</span><div class="acts">${acts}</div></li>`};
+    return `<li><div class="main"><strong>${esc(e.name)}, ${isSG(x)?'<span class="kind sg">Sin goce de salario</span>':isV?'vacaciones':'permiso'}</strong><p>${det}${extra}</p>${cl.length?`<p class="clash">⚠ Esos días también sale: ${cl.map(esc).join('; ')}</p>`:''}</div><span class="amt">${isV?dias(total(x.days)):hrs(x.hours)}</span><div class="acts">${acts}</div></li>`};
   return `<h2>Pendientes</h2><p class="note" style="margin:-6px 0 12px">Apruebas o rechazas desde la tarjeta que te llega en Teams (app Aprobaciones) o en tu correo. Aquí ves el detalle${u.role==='rh'?'':' y si choca con otras personas de tu equipo'}.</p><ul class="rows">${q.map(row).join('')||'<li><p class="empty">No tienes nada por aprobar.</p></li>'}</ul>
   ${rc.length?`<div class="section"><h2>Reposiciones por confirmar</h2><p class="note" style="margin:-6px 0 12px">Confirma cuando la persona ya repuso el tiempo del permiso. Si todavía no lo ha repuesto, déjalo pendiente.</p><ul class="rows">${rc.map(({x,b})=>{const e=who(x.emp),two=x.reps.length>1;
     return `<li><div class="main"><strong>${esc(e.name)}, permiso de ${hrs(x.hours)}${two?` · ${b.n===1?'primera':'segunda'} hora de reposición`:''}</strong><p>Permiso el ${fD(x.k)}, ${fT(x.start)} a ${fT(x.start+x.hours)} (${esc(x.motive)}). Tenía que reponer ${two?'1 hora ':''}el ${blkTxt(b)}.${two?` La ${b.n===1?'segunda':'primera'} hora: ${blkTxt(x.reps[2-b.n])}${x.reps[2-b.n].done?', ya confirmada':''}.`:''}</p></div><span class="amt">${hrs(b.h)}</span><div class="acts"><button class="btn sm primary" data-act="confirmRep" data-id="${x.id}" data-blk="${b.n}">Sí, ya repuso</button></div></li>`}).join('')}</ul></div>`:''}
@@ -2104,19 +2119,20 @@ const personFields=o=>({Title:o.name,Correo:o.email,Departamento:o.dept||'',Perf
 const readExtra=pre=>({company:val_(pre+'Company')||'',empNo:val_(pre+'EmpNo')||'',unit:val_(pre+'Unit')||''});
 const val_=id=>document.getElementById(id)?.value;
 function sendVac(){
-  const u=me(),sp=splitPaid([...V.sel].map(([k,p])=>({k,p})),bal(u.id).free,u.start);
+  const u=me(),sg=!!V.vsg,sp=spOf([...V.sel].map(([k,p])=>({k,p})),bal(u.id),u);
   const days=sp.map(d=>d.adv?{k:d.k,p:d.p,adv:d.adv}:{k:d.k,p:d.p});
   const unpaid=sp.reduce((a,d)=>a+d.unpaid,0),adv=sp.reduce((a,d)=>a+d.adv,0);
   const to=u.boss?(who(u.boss)?.name||'tu jefatura'):'RH';
   act(async()=>{const b=bal(u.id),rest=b.avail-(total(days)-unpaid),advMsg=adv?`${dias(adv)} por adelantado: hoy no le alcanzan y su saldo queda en ${num(rest)}. Queda al día el ${fD(coverDate(u,-rest))}`:'';
     const past=days.filter(d=>d.k<TK),pastMsg=past.length?`${past.length===1?'Incluye un día que ya pasó':`Incluye ${past.length} días que ya pasaron`}: ${past.map(d=>fD(d.k)).join(', ')}`:'';
-    const det=[`Días: ${summ(days)} (${dias(total(days))})`,pastMsg?`⚠ ${pastMsg}`:'',advMsg?`⚠ ${advMsg}`:'',unpaid?`Incluye ${dias(unpaid)} sin goce de salario`:'',`Saldo restante: ${dias(rest)}`,V.vnote.trim()?`Nota: ${esc(V.vnote.trim())}`:''].filter(Boolean).join('<br>');
-    const facts=[['Días',summ(days)],['Total',dias(total(days))],['Días pasados',pastMsg],['Adelantados',advMsg],['Sin goce',unpaid?dias(unpaid):''],['Saldo actual',dias(b.avail)],['Saldo restante',dias(rest)],['Nota',V.vnote.trim()]],cl=teamClash(u,days.map(d=>d.k));
+    const det=[sg?'<strong style="color:#B3242D">⚠ SIN GOCE DE SALARIO: estos días no se pagan y no se rebajan de vacaciones</strong>':'',`Días: ${summ(days)} (${dias(total(days))})`,pastMsg?`⚠ ${pastMsg}`:'',advMsg?`⚠ ${advMsg}`:'',unpaid?`Incluye ${dias(unpaid)} sin goce de salario`:'',`Saldo restante: ${dias(rest)}`,V.vnote.trim()?`Nota: ${esc(V.vnote.trim())}`:''].filter(Boolean).join('<br>');
+    const facts=[...(sg?[['Tipo','SIN GOCE DE SALARIO']]:[]),['Días',summ(days)],['Total',dias(total(days))],['Días pasados',pastMsg],['Adelantados',advMsg],['Sin goce',unpaid?dias(unpaid):''],['Saldo actual',dias(b.avail)],['Saldo restante',dias(rest)],['Nota',V.vnote.trim()]],cl=teamClash(u,days.map(d=>d.k));
     await noDupDays(days);
-    await addItem('solicitudes',{Title:`${u.name}: vacaciones ${summ(days)} (${dias(total(days))})${adv?' (con días adelantados)':''}`.slice(0,250),Detalle:det,
-      TarjetaJefatura:card(u,'vacaciones',facts,cl,false),TarjetaRH:card(u,'vacaciones',facts,[],true),JefaturaCorreo:u.boss||'',RequiereRH:u.role!=='rh',EmpleadoCorreo:u.email,Desde:wd(days[0].k),Hasta:wd(days.at(-1).k),
+    const what=sg?'días SIN GOCE DE SALARIO':'vacaciones',cj=card(u,what,facts,cl,false),cr=card(u,what,facts,[],true);
+    await addItem('solicitudes',{Title:`${u.name}: ${sg?'SIN GOCE DE SALARIO':'vacaciones'} ${summ(days)} (${dias(total(days))})${adv?' (con días adelantados)':''}`.slice(0,250),Detalle:det,
+      TarjetaJefatura:sg?sgCard(cj):cj,TarjetaRH:sg?sgCard(cr):cr,JefaturaCorreo:u.boss||'',RequiereRH:u.role!=='rh',EmpleadoCorreo:u.email,Desde:wd(days[0].k),Hasta:wd(days.at(-1).k),
     TotalDias:total(days),Dias:JSON.stringify(days),Nota:V.vnote.trim(),Estado:u.boss?'Jefatura':'RH',DiasSinGoce:unpaid});
-    V.sel.clear();V.vnote=''},`Solicitud enviada a ${to}.`);
+    V.sel.clear();V.vnote='';V.vsg=false},`${sg?'Solicitud sin goce de salario':'Solicitud'} enviada a ${to}.`);
 }
 function sendPerm(){
   const u=me(),f=V.pf;if(!pCheck(f)[0])return;const to=u.boss?(who(u.boss)?.name||'tu jefatura'):'RH';
@@ -2277,6 +2293,7 @@ document.addEventListener('click',e=>{
   const mft=e.target.closest('[data-mft]');if(mft){V.mf.t=mft.dataset.mft;V.mf.n=10;if(!mft.dataset.tab){render();return}V.mf.e='all'}
   const mfe=e.target.closest('[data-mfe]');if(mfe){V.mf.e=mfe.dataset.mfe;V.mf.n=10;render();return}
   const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;V.rejecting=null;V.person=null;render();return}
+  const vg=e.target.closest('[data-vsg]');if(vg){V.vsg=vg.dataset.vsg==='1';renderPick();return}
   const pt=e.target.closest('[data-part]');if(pt){V.sel.set(pt.dataset.part,pt.dataset.v);paint();renderPick();return}
   const sw=e.target.closest('[data-sec]');if(sw){V.sec=sw.dataset.sec;render();if(V.sec==='pol'&&!G.extraOk)G.extraP?.then(v=>{applyExtra(v);render()}).catch(()=>{});return}
   const ptb=e.target.closest('[data-ptab]');if(ptb){V.polTab=ptb.dataset.ptab;V.polDet=null;V.polNew=false;render();return}
