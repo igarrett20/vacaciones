@@ -1048,13 +1048,17 @@ const MCACHE='gg-muro-img-v1';
 function mimgGet(k){
   if(!k)return Promise.resolve('x');if(G.mimgP[k])return G.mimgP[k];
   return G.mimgP[k]=(async()=>{
-    let cache=null;try{cache=await caches.open(MCACHE);const hit=await cache.match('/muro-img/'+k);if(hit)return G.mimg[k]=URL.createObjectURL(await hit.blob())}catch(e){}
-    await G.drivesReady;if(!G.muroDrive)return G.mimg[k]='x';
-    const url=(await gx('GET',`/drives/${G.muroDrive}/items/${k}?$select=id,@microsoft.graph.downloadUrl`))['@microsoft.graph.downloadUrl'];if(!url)return G.mimg[k]='x';
-    const r=await fetch(url);if(!r.ok)return G.mimg[k]='x';const bl=await r.blob();
-    try{await cache?.put('/muro-img/'+k,new Response(bl,{headers:{'Content-Type':bl.type||'image/jpeg'}}))}catch(e){}
-    return G.mimg[k]=URL.createObjectURL(bl);
-  })().catch(e=>{console.warn('Muro: imagen',k,e);delete G.mimgP[k];return G.mimg[k]='x'});
+    /* 1) del navegador, si ya se bajó antes (solo si de verdad es una imagen) */
+    let cache=null;try{cache=await caches.open(MCACHE);const hit=await cache.match('/muro-img/'+k);if(hit){const hb=await hit.blob();if(/^image\//.test(hb.type)&&hb.size)return G.mimg[k]=URL.createObjectURL(hb);await cache.delete('/muro-img/'+k)}}catch(e){}
+    /* 2) enlace temporal de SharePoint (igual que antes) */
+    await G.drivesReady;if(!G.muroDrive){console.warn('Muro: no encuentro la biblioteca "Muro imagenes"');delete G.mimgP[k];return 'x'}
+    const url=(await gx('GET',`/drives/${G.muroDrive}/items/${k}`))['@microsoft.graph.downloadUrl'];if(!url){delete G.mimgP[k];return 'x'}
+    /* 3) se baja para guardarla; si el navegador no deja, se usa el enlace directo como antes */
+    try{const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const bl=await r.blob();if(!/^image\//.test(bl.type)||!bl.size)throw new Error('no es imagen: '+bl.type);
+      try{await cache?.put('/muro-img/'+k,new Response(bl,{headers:{'Content-Type':bl.type}}))}catch(e){}
+      return G.mimg[k]=URL.createObjectURL(bl)}
+    catch(e){console.warn('Muro: no se pudo guardar la imagen en el navegador, se usa el enlace directo',k,e);return G.mimg[k]=url}
+  })().catch(e=>{console.warn('Muro: imagen',k,e);delete G.mimgP[k];return 'x'});
 }
 /* Lo del carrusel primero, después lo demás */
 function muroPrefetch(){const live=muroLive();[...live.filter(x=>x.car),...live.filter(x=>!x.car)].forEach(x=>x.img&&mimgGet(x.img))}
