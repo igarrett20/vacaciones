@@ -203,6 +203,7 @@ h2{font-size:17px;margin:0 0 12px}
 .slide .sph img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
 .slide .sin{position:absolute;inset:0;z-index:1;display:flex;align-items:flex-end;padding:clamp(16px,5cqi,44px);container-type:inline-size}
 .slide.hasimg.lay-fondo .sin{background:linear-gradient(90deg,rgba(10,25,32,.82) 0%,rgba(10,25,32,.5) 50%,rgba(10,25,32,.05) 100%)}
+.slide .sall{position:absolute;inset:0;z-index:1}
 .slide.lay-izq .sph{left:var(--w)}.slide.lay-der .sph{right:var(--w)}
 .slide.lay-izq .sin,.slide.lay-der .sin{width:var(--w);align-items:center;padding:clamp(10px,9cqi,34px);background:radial-gradient(130% 120% at 0% 0%,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 75%,#000) 100%)}
 .slide.lay-izq .sin{right:auto}.slide.lay-der .sin{left:auto}
@@ -627,7 +628,9 @@ const CONFIG={
   sitePath:'/sites/RecursosHumanos',
   lists:{personal:'Personal',solicitudes:'Solicitudes',permisos:'Permisos',feriados:'Feriados'},
   maxAcumulado:10,          // aviso cuando alguien tiene más de estos días
-  preview:['igarrett@garrettbrokers.com'],   // correos que ven el inicio nuevo (muro) y el organigrama
+  inicioParaTodos:true,                        // true: todos ven el Inicio (muro) y el Organigrama; false: solo los correos de preview
+  preview:['igarrett@garrettbrokers.com'],
+  muroAdmins:['igarrett@garrettbrokers.com'],   // además de RH, pueden publicar en el muro
   teamsAprobaciones:'https://teams.microsoft.com/l/app/7c316234-ded0-4f95-8a83-8453d0876592'
 };
 const ACUM=CONFIG.maxAcumulado;
@@ -1000,8 +1003,8 @@ function alertHTML(u,b){
 /* ======================= Inicio (muro), organigrama y módulos =======================
    Por ahora solo los correos de CONFIG.preview ven el Inicio y el Organigrama.
    Publican en el muro: RH y quienes estén en CONFIG.preview. Lo que se retira queda en la lista como "Retirado". */
-const isPrev=()=>(CONFIG.preview||[]).includes(V.user);
-const canMuro=()=>isPrev()||me()?.role==='rh';
+const isPrev=()=>!!CONFIG.inicioParaTodos||(CONFIG.preview||[]).includes(V.user);
+const canMuro=()=>me()?.role==='rh'||(CONFIG.muroAdmins||[]).includes(V.user);
 const MURO_T={aviso:{n:'Aviso importante',c:'#B3242D'},comunicado:{n:'Comunicado',c:'#0D6174'},actividad:{n:'Actividad',c:'#C2255C'},reconocimiento:{n:'Reconocimiento',c:'#A86C12'},valor:{n:'Valor organizacional',c:'#8A4F9E'}};
 const ICO={home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
   vac:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
@@ -1018,7 +1021,7 @@ function muroParse(items){return (items||[]).map(i=>{const f=i.fields;return{id:
 const FMT0={d:'fondo',x:50,y:50,z:100,w:33,c:''};  /* c = color del cuadro (vacío = el color del tipo) */
 const MCOL=['#0D6174','#0A4E5D','#1B2A33','#3D5A98','#2F7D4F','#8A4F9E','#C2255C','#B3242D','#A86C12'];
 function fmtOf(x){let f={};try{f=typeof x.fmt==='object'&&x.fmt?x.fmt:JSON.parse(x.fmt||'{}')}catch(e){}const o={...FMT0,...f};
-  o.x=Math.min(100,Math.max(0,+o.x||0));o.y=Math.min(100,Math.max(0,+o.y||0));o.z=Math.min(250,Math.max(100,+o.z||100));o.w=Math.min(50,Math.max(17,+o.w||33));if(!['fondo','izq','der'].includes(o.d))o.d='fondo';if(!/^#[0-9a-f]{6}$/i.test(o.c||''))o.c='';return o}
+  o.x=Math.min(100,Math.max(0,+o.x||0));o.y=Math.min(100,Math.max(0,+o.y||0));o.z=Math.min(250,Math.max(100,+o.z||100));o.w=Math.min(50,Math.max(17,+o.w||33));if(!['fondo','izq','der','solo'].includes(o.d))o.d='fondo';if(!/^#[0-9a-f]{6}$/i.test(o.c||''))o.c='';return o}
 const muroSort=(a,b)=>(b.imp-a.imp)||((a.ord||999)-(b.ord||999))||(b.created-a.created);
 const muroOn=x=>x.st==='Publicado'&&(!x.from||x.from<=TK)&&(!x.to||x.to>=TK);
 const muroLive=()=>(S.muro||[]).filter(muroOn).sort(muroSort);
@@ -1045,7 +1048,8 @@ const imgTag=(x,src,f)=>`<img alt="" draggable="false" ${src?`src="${esc(src)}"`
 function slideHTML(x,cls,attrs,src){
   const t=MURO_T[x.tipo]||MURO_T.comunicado,f=fmtOf(x),lk=safeUrl(x.link),has=!!(src||x.img),d=has?f.d:'fondo';
   return `<article class="slide ${cls||''} ${has?'hasimg':''} lay-${d}" style="--c:${f.c||t.c};--w:${f.w}%" ${attrs||''}>${has?`<div class="sph">${imgTag(x,src,f)}</div>`:''}
-    <div class="sin"><div class="sinx"><span class="schip">${x.imp?'★ ':''}${t.n}</span><h2>${esc(x.title||'Título del mensaje')}</h2>${x.text?`<p>${nl(x.text)}</p>`:''}${lk?`<a class="btn primary" href="${esc(lk)}" target="_blank" rel="noopener">${esc(x.linkTxt||'Ver más')}</a>`:''}</div></div></article>`;
+    ${d==='solo'?(lk?`<a class="sall" href="${esc(lk)}" target="_blank" rel="noopener" aria-label="${esc(x.title||'Abrir enlace')}"></a>`:'')
+    :`<div class="sin"><div class="sinx"><span class="schip">${x.imp?'★ ':''}${t.n}</span><h2>${esc(x.title||'Título del mensaje')}</h2>${x.text?`<p>${nl(x.text)}</p>`:''}${lk?`<a class="btn primary" href="${esc(lk)}" target="_blank" rel="noopener">${esc(x.linkTxt||'Ver más')}</a>`:''}</div></div>`}</article>`;
 }
 const carCls=(i,c,n)=>i===c?'on':n>1&&i===(c+1)%n?'next':n>2&&i===(c-1+n)%n?'prev':'';
 const CHEV=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="${d}"/></svg>`;
@@ -1103,9 +1107,10 @@ function vMuro(){
     <div class="f"><span>Color del cuadro</span><div class="mcols" role="radiogroup"><button type="button" class="mcsw auto" role="radio" aria-checked="${!f.c}" data-mcol="" title="Según el tipo de mensaje">Según el tipo</button>${MCOL.map(c=>`<button type="button" class="mcsw" role="radio" aria-checked="${f.c.toLowerCase()===c.toLowerCase()}" data-mcol="${c}" style="--sw:${c}" aria-label="Color ${c}"></button>`).join('')}<label class="mcsw pick" title="Otro color" style="--sw:${f.c&&!MCOL.some(c=>c.toLowerCase()===f.c.toLowerCase())?f.c:'#ffffff'}"><input type="color" id="mCol" value="${f.c||'#0D6174'}" aria-label="Elegir otro color"><span>+</span></label></div></div>
     <div class="f"><span>Vista previa</span><div id="mPrev" class="mprev"></div><small class="muted" id="mHint"></small></div>
     <div class="mfmt" id="mFmt">
-      <div class="f"><span>Cómo se acomoda</span><div class="seg" role="radiogroup">${[['fondo','Imagen de fondo'],['izq','Texto a la izquierda'],['der','Texto a la derecha']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${f.d===k}" data-mfd="${k}">${l}</button>`).join('')}</div></div>
-      <label class="mrng ${f.d==='fondo'?'off':''}" id="mWBox"><span>Ancho del texto</span><input type="range" id="mW" min="17" max="50" step="1" value="${f.w}"><b id="mWv">${fracTxt(f.w)}</b></label>
+      <div class="f"><span>Cómo se acomoda</span><div class="seg" role="radiogroup">${[['fondo','Imagen de fondo'],['izq','Texto a la izquierda'],['der','Texto a la derecha'],['solo','Solo imagen']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${f.d===k}" data-mfd="${k}">${l}</button>`).join('')}</div></div>
+      <label class="mrng ${f.d==='fondo'||f.d==='solo'?'off':''}" id="mWBox"><span>Ancho del texto</span><input type="range" id="mW" min="17" max="50" step="1" value="${f.w}"><b id="mWv">${fracTxt(f.w)}</b></label>
       <label class="mrng"><span>Zoom</span><input type="range" id="mZ" min="100" max="250" step="5" value="${f.z}"><b id="mZv">${f.z} %</b></label>
+      <p class="note" id="mSoloNote" style="margin:0 0 6px" ${f.d==='solo'?'':'hidden'}>Solo se ve la imagen. El título sirve para encontrar el mensaje en la lista, y si pones un enlace, toda la imagen se puede tocar para abrirlo.</p>
       <button type="button" class="lnk" data-act="mCenter">Centrar la imagen</button>
     </div></div></div>
     <div class="macts"><button class="btn" data-act="muroCancel">Cancelar</button><button class="btn primary" data-act="muroSave">${e.spId?'Guardar cambios':'Publicar'}</button></div></div>`}
@@ -1127,7 +1132,7 @@ function mFmtSet(k,v){const e=V.mEd;if(!e)return;e.f[k]=v;
   if(k==='z'){const b=document.getElementById('mZv');if(b)b.textContent=v+' %'}
   if(k==='c'){const lc_=String(v).toLowerCase(),pal=MCOL.some(c=>c.toLowerCase()===lc_);document.querySelectorAll('[data-mcol]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mcol.toLowerCase()===lc_));
     const pk=document.querySelector('.mcsw.pick');if(pk){pk.style.setProperty('--sw',v&&!pal?v:'#ffffff');pk.setAttribute('aria-checked',!!v&&!pal)}}
-  if(k==='d'){document.querySelectorAll('[data-mfd]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mfd===v));document.getElementById('mWBox')?.classList.toggle('off',v==='fondo')}
+  if(k==='d'){document.querySelectorAll('[data-mfd]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mfd===v));document.getElementById('mWBox')?.classList.toggle('off',v==='fondo'||v==='solo');const sn=document.getElementById('mSoloNote');if(sn)sn.hidden=v!=='solo'}
   mPrevUpd()}
 function muroSave(){
   const g=id=>document.getElementById(id),e=V.mEd;if(!e)return;
