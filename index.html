@@ -211,6 +211,7 @@ h2{font-size:17px;margin:0 0 12px}
 .slide .sph{position:absolute;inset:0;overflow:hidden;background:var(--c)}
 .slide .sph img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;position:relative}
 .slide .sph img.sfit{object-fit:contain}
+.slide .sph img[data-mimg],.wcard .wimg img[data-mimg]{opacity:0;transition:opacity .35s}.slide .sph img[data-mimg].ok,.wcard .wimg img[data-mimg].ok{opacity:1}
 .slide .sph img.sbk{position:absolute;inset:-8%;width:116%;height:116%;filter:blur(22px) brightness(.85) saturate(1.1);pointer-events:none}
 .slide .sin{position:absolute;inset:0;z-index:1;display:flex;align-items:flex-end;padding:clamp(16px,5cqi,44px);container-type:inline-size}
 .slide.hasimg.lay-fondo .sin{background:linear-gradient(90deg,rgba(10,25,32,.82) 0%,rgba(10,25,32,.5) 50%,rgba(10,25,32,.05) 100%)}
@@ -793,7 +794,7 @@ async function loadAll(){
   const keep=S?{pols:S.pols,reads:S.reads,caps:S.caps,keys:S.keys,adv:S.adv}:{};
   S={people,reqs:allS.filter(r=>r.id[0]==='V'),esp:allS.filter(r=>r.id[0]==='E'),perms,hol,holIds,all:people,...keep};
   S.people=people.filter(p=>p.active);
-  S.muro=muroParse(mu);if(Date.now()-(G.mimgAt||0)>40*60e3){G.mimg={};G.mimgAt=Date.now()}
+  S.muro=muroParse(mu);muroPrefetch();
   /* Reposiciones: cuenta como repuesto si lo confirmó su jefatura (o RH si la persona no tiene jefatura).
      Se valida con quien CREÓ la confirmación en SharePoint, no con lo que diga el texto. */
   const confs=rp.map(i=>({permId:String(i.fields.PermisoId??''),block:+i.fields.Bloque||1,by:lc(i.createdBy?.user?.email),byName:i.createdBy?.user?.displayName||'',at:K(new Date(i.createdDateTime))}));
@@ -1038,21 +1039,38 @@ const muroOn=x=>x.st==='Publicado'&&(!x.from||x.from<=TK)&&(!x.to||x.to>=TK);
 const muroLive=()=>(S.muro||[]).filter(muroOn).sort(muroSort);
 function muroState(x){if(x.st==='Retirado')return['cancel','Retirado'];if(x.from&&x.from>TK)return['jefatura','Programado'];if(x.to&&x.to<TK)return['cancel','Vencido'];return['ok','Publicado']}
 /* Imágenes: se pide a SharePoint el enlace temporal de descarga */
-G.mimg={};
-async function muroPaint(){
-  const put=()=>document.querySelectorAll('[data-mimg]').forEach(el=>{const u=G.mimg[el.dataset.mimg];if(!u||u==='x'||el.dataset.on)return;el.dataset.on=1;if(el.tagName==='IMG')el.src=u;else el.style.backgroundImage=`url("${u}")`});
-  put();const need=[...new Set([...document.querySelectorAll('[data-mimg]')].map(el=>el.dataset.mimg))].filter(k=>k&&!G.mimg[k]);if(!need.length)return;
-  await G.drivesReady;if(!G.muroDrive){console.warn('Muro: no encuentro la biblioteca "Muro imagenes"');return}
-  await Promise.all(need.map(async k=>{try{G.mimg[k]=(await gx('GET',`/drives/${G.muroDrive}/items/${k}`))['@microsoft.graph.downloadUrl']||'x'}catch(e){console.warn('Muro: imagen',k,e);G.mimg[k]='x'}}));put();
-  if(V.mEd)mPrevUpd();
+/* Imágenes del muro, rápidas:
+   1) cada imagen se guarda en la memoria del navegador (Cache) la primera vez; las siguientes veces sale de ahí al instante
+      (las imágenes no cambian: una imagen nueva siempre tiene otro identificador);
+   2) se empiezan a bajar apenas llega la lista del muro, sin esperar a que se dibuje la página. */
+G.mimg={};G.mimgP={};
+const MCACHE='gg-muro-img-v1';
+function mimgGet(k){
+  if(!k)return Promise.resolve('x');if(G.mimgP[k])return G.mimgP[k];
+  return G.mimgP[k]=(async()=>{
+    let cache=null;try{cache=await caches.open(MCACHE);const hit=await cache.match('/muro-img/'+k);if(hit)return G.mimg[k]=URL.createObjectURL(await hit.blob())}catch(e){}
+    await G.drivesReady;if(!G.muroDrive)return G.mimg[k]='x';
+    const url=(await gx('GET',`/drives/${G.muroDrive}/items/${k}?$select=id,@microsoft.graph.downloadUrl`))['@microsoft.graph.downloadUrl'];if(!url)return G.mimg[k]='x';
+    const r=await fetch(url);if(!r.ok)return G.mimg[k]='x';const bl=await r.blob();
+    try{await cache?.put('/muro-img/'+k,new Response(bl,{headers:{'Content-Type':bl.type||'image/jpeg'}}))}catch(e){}
+    return G.mimg[k]=URL.createObjectURL(bl);
+  })().catch(e=>{console.warn('Muro: imagen',k,e);delete G.mimgP[k];return G.mimg[k]='x'});
+}
+/* Lo del carrusel primero, después lo demás */
+function muroPrefetch(){const live=muroLive();[...live.filter(x=>x.car),...live.filter(x=>!x.car)].forEach(x=>x.img&&mimgGet(x.img))}
+function muroPaint(){
+  const put=(el,u)=>{if(!u||u==='x'||el.dataset.on)return;el.dataset.on=1;if(el.tagName==='IMG'){el.onload=()=>el.classList.add('ok');el.src=u}else el.style.backgroundImage=`url("${u}")`};
+  document.querySelectorAll('[data-mimg]').forEach(el=>{const k=el.dataset.mimg;if(G.mimg[k]){put(el,G.mimg[k]);return}
+    mimgGet(k).then(u=>{put(el,u);if(V.mEd&&V.mEd.img===k)mPrevUpd()})});
+  if(V.mEd&&V.mEd.img&&!G.mimg[V.mEd.img])mimgGet(V.mEd.img).then(()=>mPrevUpd());
 }
 /* Achica fotos grandes antes de subirlas (máximo 2400 px), para que el inicio cargue rápido */
-async function shrinkImg(file,max=2400){
+async function shrinkImg(file,max=1920){
   if(!/^image\/(jpeg|png|webp)$/i.test(file.type))return file;
   const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)return file;
-  const k=Math.min(1,max/Math.max(bmp.width,bmp.height));if(k===1&&file.size<2e6)return file;
+  const k=Math.min(1,max/Math.max(bmp.width,bmp.height));if(k===1&&file.size<6e5)return file;
   const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return bl?new File([bl],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file;
+  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.84));return bl?new File([bl],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file;
 }
 const imgTag=(x,src,f)=>{const a=src?`src="${esc(src)}"`:`data-mimg="${esc(x.img)}"`,st=`object-position:${f.x}% ${f.y}%;transform:scale(${f.z/100});transform-origin:${f.x}% ${f.y}%`;
   return f.fit==='contain'?`${f.bg==='blur'?`<img class="sbk" alt="" aria-hidden="true" ${a}>`:''}<img class="sfit" alt="" draggable="false" ${a} style="${st}">`:`<img alt="" draggable="false" ${a} style="${st}">`};
