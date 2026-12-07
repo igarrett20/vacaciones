@@ -199,8 +199,10 @@ h2{font-size:17px;margin:0 0 12px}
 .slide.next{transform:translateX(25%) scale(.8) rotateY(14deg)}
 .slide.prev:hover,.slide.next:hover{opacity:.9}
 .slide.prev *,.slide.next *{pointer-events:none}
-.slide .sph{position:absolute;inset:0;overflow:hidden;background:#0E2730}
-.slide .sph img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+.slide .sph{position:absolute;inset:0;overflow:hidden;background:var(--c)}
+.slide .sph img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;position:relative}
+.slide .sph img.sfit{object-fit:contain}
+.slide .sph img.sbk{position:absolute;inset:-8%;width:116%;height:116%;filter:blur(22px) brightness(.85) saturate(1.1);pointer-events:none}
 .slide .sin{position:absolute;inset:0;z-index:1;display:flex;align-items:flex-end;padding:clamp(16px,5cqi,44px);container-type:inline-size}
 .slide.hasimg.lay-fondo .sin{background:linear-gradient(90deg,rgba(10,25,32,.82) 0%,rgba(10,25,32,.5) 50%,rgba(10,25,32,.05) 100%)}
 .slide .sall{position:absolute;inset:0;z-index:1}
@@ -1018,10 +1020,10 @@ function muroParse(items){return (items||[]).map(i=>{const f=i.fields;return{id:
   img:f.ImagenId||'',imgName:f.ImagenNombre||'',car:f.Carrusel===true,imp:f.Importante===true,from:f.Desde?rd(f.Desde):'',to:f.Hasta?rd(f.Hasta):'',ord:+f.Orden||0,st:f.Estado||'Publicado',fmt:f.Formato||'',
   by:i.createdBy?.user?.displayName||'',created:Date.parse(i.createdDateTime)||0}})}
 /* Formato de la imagen: d = fondo | izq (texto a la izquierda) | der (texto a la derecha); x,y = punto de la imagen que se ve (0-100); z = zoom (100-250); w = ancho del texto en % */
-const FMT0={d:'fondo',x:50,y:50,z:100,w:33,c:''};  /* c = color del cuadro (vacío = el color del tipo) */
+const FMT0={d:'fondo',x:50,y:50,z:100,w:33,c:'',fit:'cover',bg:'blur'};  /* fit: cover = llena la caja, contain = imagen completa; bg: relleno alrededor (blur = la misma imagen difuminada, color = color del cuadro) */  /* c = color del cuadro (vacío = el color del tipo) */
 const MCOL=['#0D6174','#0A4E5D','#1B2A33','#3D5A98','#2F7D4F','#8A4F9E','#C2255C','#B3242D','#A86C12'];
 function fmtOf(x){let f={};try{f=typeof x.fmt==='object'&&x.fmt?x.fmt:JSON.parse(x.fmt||'{}')}catch(e){}const o={...FMT0,...f};
-  o.x=Math.min(100,Math.max(0,+o.x||0));o.y=Math.min(100,Math.max(0,+o.y||0));o.z=Math.min(250,Math.max(100,+o.z||100));o.w=Math.min(50,Math.max(17,+o.w||33));if(!['fondo','izq','der','solo'].includes(o.d))o.d='fondo';if(!/^#[0-9a-f]{6}$/i.test(o.c||''))o.c='';return o}
+  o.x=Math.min(100,Math.max(0,+o.x||0));o.y=Math.min(100,Math.max(0,+o.y||0));o.z=Math.min(250,Math.max(100,+o.z||100));o.w=Math.min(50,Math.max(17,+o.w||33));if(!['fondo','izq','der','solo'].includes(o.d))o.d='fondo';if(!/^#[0-9a-f]{6}$/i.test(o.c||''))o.c='';if(o.fit!=='contain')o.fit='cover';if(o.bg!=='color')o.bg='blur';return o}
 const muroSort=(a,b)=>(b.imp-a.imp)||((a.ord||999)-(b.ord||999))||(b.created-a.created);
 const muroOn=x=>x.st==='Publicado'&&(!x.from||x.from<=TK)&&(!x.to||x.to>=TK);
 const muroLive=()=>(S.muro||[]).filter(muroOn).sort(muroSort);
@@ -1043,7 +1045,8 @@ async function shrinkImg(file,max=2400){
   const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
   const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return bl?new File([bl],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file;
 }
-const imgTag=(x,src,f)=>`<img alt="" draggable="false" ${src?`src="${esc(src)}"`:`data-mimg="${esc(x.img)}"`} style="object-position:${f.x}% ${f.y}%;transform:scale(${f.z/100});transform-origin:${f.x}% ${f.y}%">`;
+const imgTag=(x,src,f)=>{const a=src?`src="${esc(src)}"`:`data-mimg="${esc(x.img)}"`,st=`object-position:${f.x}% ${f.y}%;transform:scale(${f.z/100});transform-origin:${f.x}% ${f.y}%`;
+  return f.fit==='contain'?`${f.bg==='blur'?`<img class="sbk" alt="" aria-hidden="true" ${a}>`:''}<img class="sfit" alt="" draggable="false" ${a} style="${st}">`:`<img alt="" draggable="false" ${a} style="${st}">`};
 /* Una caja del carrusel (también se usa en la vista previa del editor) */
 function slideHTML(x,cls,attrs,src){
   const t=MURO_T[x.tipo]||MURO_T.comunicado,f=fmtOf(x),lk=safeUrl(x.link),has=!!(src||x.img),d=has?f.d:'fondo';
@@ -1068,7 +1071,7 @@ function vHome(){
     ['org','Organigrama','Quién es quién en la oficina y cómo está organizado cada equipo.','#A86C12',`${S.people.length} personas`],
     ...(canMuro()?[['muro','Muro de inicio','Publica mensajes, comunicados, actividades e imágenes del carrusel.','#C2255C',`${live.length} ${live.length===1?'publicado':'publicados'}`]]:[])];
   const mods=`<div class="hmods">${MODS.map(([id,nm,d,c,st])=>`<button class="hmod" data-sec="${id}" style="--c:${c}"><span class="mi">${svgI(id,28)}</span><span class="mt"><strong>${nm}</strong><span>${d}</span></span><span class="mf"><em>${st}</em><span class="go">Abrir <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>`).join('')}</div>`;
-  const wcard=x=>{const t=MURO_T[x.tipo],lk=safeUrl(x.link);return `<article class="wcard ${x.imp?'imp':''}" style="--c:${fmtOf(x).c||t.c}">${x.img?`<div class="wimg">${imgTag(x,null,fmtOf(x))}</div>`:''}<div class="wb"><span class="schip">${x.imp?'★ ':''}${t.n}</span><h3>${esc(x.title)}</h3>${x.text?`<p>${nl(x.text)}</p>`:''}
+  const wcard=x=>{const t=MURO_T[x.tipo],lk=safeUrl(x.link);return `<article class="wcard ${x.imp?'imp':''}" style="--c:${fmtOf(x).c||t.c}">${x.img?`<div class="wimg">${imgTag(x,null,{...fmtOf(x),fit:'cover'})}</div>`:''}<div class="wb"><span class="schip">${x.imp?'★ ':''}${t.n}</span><h3>${esc(x.title)}</h3>${x.text?`<p>${nl(x.text)}</p>`:''}
     <div class="wf"><span>${fL(x.from||K(new Date(x.created)))}</span>${lk?`<a class="lnk" href="${esc(lk)}" target="_blank" rel="noopener">${esc(x.linkTxt||'Ver más')} ›</a>`:''}</div></div></article>`};
   return `<section class="hhero"><div><span>${hoy}</span><h1>Hola, ${esc(firstName(u.name))}</h1><p>Bienvenido a la intranet de Grupo Garrett.</p></div>${canMuro()?`<button class="btn" data-sec="muro">${svgI('muro',16)} Administrar muro</button>`:''}</section>
   ${car}
@@ -1108,6 +1111,8 @@ function vMuro(){
     <div class="f"><span>Vista previa</span><div id="mPrev" class="mprev"></div><small class="muted" id="mHint"></small></div>
     <div class="mfmt" id="mFmt">
       <div class="f"><span>Cómo se acomoda</span><div class="seg" role="radiogroup">${[['fondo','Imagen de fondo'],['izq','Texto a la izquierda'],['der','Texto a la derecha'],['solo','Solo imagen']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${f.d===k}" data-mfd="${k}">${l}</button>`).join('')}</div></div>
+      <div class="f"><span>Tamaño de la imagen</span><div class="seg" role="radiogroup">${[['cover','Llenar la caja'],['contain','Imagen completa']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${f.fit===k}" data-mfit="${k}">${l}</button>`).join('')}</div></div>
+      <div class="f" id="mBgBox" ${f.fit==='contain'?'':'hidden'}><span>Relleno alrededor de la imagen</span><div class="seg" role="radiogroup">${[['blur','Imagen difuminada'],['color','Color del cuadro']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${f.bg===k}" data-mbg="${k}">${l}</button>`).join('')}</div></div>
       <label class="mrng ${f.d==='fondo'||f.d==='solo'?'off':''}" id="mWBox"><span>Ancho del texto</span><input type="range" id="mW" min="17" max="50" step="1" value="${f.w}"><b id="mWv">${fracTxt(f.w)}</b></label>
       <label class="mrng"><span>Zoom</span><input type="range" id="mZ" min="100" max="250" step="5" value="${f.z}"><b id="mZv">${f.z} %</b></label>
       <p class="note" id="mSoloNote" style="margin:0 0 6px" ${f.d==='solo'?'':'hidden'}>Solo se ve la imagen. El título sirve para encontrar el mensaje en la lista, y si pones un enlace, toda la imagen se puede tocar para abrirlo.</p>
@@ -1132,6 +1137,8 @@ function mFmtSet(k,v){const e=V.mEd;if(!e)return;e.f[k]=v;
   if(k==='z'){const b=document.getElementById('mZv');if(b)b.textContent=v+' %'}
   if(k==='c'){const lc_=String(v).toLowerCase(),pal=MCOL.some(c=>c.toLowerCase()===lc_);document.querySelectorAll('[data-mcol]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mcol.toLowerCase()===lc_));
     const pk=document.querySelector('.mcsw.pick');if(pk){pk.style.setProperty('--sw',v&&!pal?v:'#ffffff');pk.setAttribute('aria-checked',!!v&&!pal)}}
+  if(k==='fit'){document.querySelectorAll('[data-mfit]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mfit===v));const bb=document.getElementById('mBgBox');if(bb)bb.hidden=v!=='contain'}
+  if(k==='bg')document.querySelectorAll('[data-mbg]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mbg===v));
   if(k==='d'){document.querySelectorAll('[data-mfd]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mfd===v));document.getElementById('mWBox')?.classList.toggle('off',v==='fondo'||v==='solo');const sn=document.getElementById('mSoloNote');if(sn)sn.hidden=v!=='solo'}
   mPrevUpd()}
 function muroSave(){
@@ -1142,7 +1149,7 @@ function muroSave(){
   const file=g('mImg').files[0];if(file&&!/^image\/(jpeg|png|webp)$/i.test(file.type)){toast('La imagen debe ser JPG, PNG o WEBP.');return}
   const f=e.f||fmtOf(e),vals={Title:title,Tipo:g('mTipo').value,Texto:(g('mText').value||'').trim(),Enlace:link,TextoEnlace:(g('mLinkTxt').value||'').trim(),
     Carrusel:g('mCar').checked,Importante:g('mImp').checked,Desde:from?wd(from):null,Hasta:to?wd(to):null,Orden:+g('mOrd').value||0,Estado:e.st||'Publicado',
-    ...(G.cols?.muro?.has('Formato')?{Formato:JSON.stringify({d:f.d,x:Math.round(f.x),y:Math.round(f.y),z:f.z,w:f.w,c:f.c||''})}:{})},noImg=!!g('mNoImg')?.checked;
+    ...(G.cols?.muro?.has('Formato')?{Formato:JSON.stringify({d:f.d,x:Math.round(f.x),y:Math.round(f.y),z:f.z,w:f.w,c:f.c||'',fit:f.fit,bg:f.bg})}:{})},noImg=!!g('mNoImg')?.checked;
   act(async()=>{let img=noImg?'':e.img||'',imgName=img?e.imgName||'':'';
     if(file){await G.drivesReady;if(!G.muroDrive)throw new Error('falta la biblioteca "Muro imagenes". Pide a RH que abra la página una vez.');
       const f2=await shrinkImg(file);toast('Subiendo imagen…');const it=await uploadFile(G.muroDrive,`muro-${Date.now()}-${f2.name.replace(/[^\w.-]+/g,'_')}`,f2);img=it?.id||'';imgName=file.name;
@@ -1160,9 +1167,11 @@ document.addEventListener('change',e=>{if(!V.mEd)return;const t=e.target;
   if(t.id==='mNoImg'||t.id==='mImp'||t.id==='mTipo')mPrevUpd()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mfd]');if(b&&V.mEd){mFmtSet('d',b.dataset.mfd);return}
   const cb=e.target.closest('[data-mcol]');if(cb&&V.mEd){mFmtSet('c',cb.dataset.mcol);return}
+  const fb=e.target.closest('[data-mfit]');if(fb&&V.mEd){mFmtSet('fit',fb.dataset.mfit);return}
+  const bg=e.target.closest('[data-mbg]');if(bg&&V.mEd){mFmtSet('bg',bg.dataset.mbg);return}
   const s=e.target.closest('#car .slide.prev,#car .slide.next');if(s){e.preventDefault();carGo(+s.dataset.i);carMount()}});
 document.addEventListener('pointerdown',e=>{const ph=e.target.closest('#mPrev .sph');if(!ph||!V.mEd)return;e.preventDefault();
-  const f=V.mEd.f,r=ph.getBoundingClientRect();if(!r.width||!r.height)return;const x0=e.clientX,y0=e.clientY,fx=f.x,fy=f.y,img=ph.querySelector('img'),k=100/(f.z/100);ph.setPointerCapture?.(e.pointerId);ph.classList.add('drag');
+  const f=V.mEd.f,r=ph.getBoundingClientRect();if(!r.width||!r.height)return;const x0=e.clientX,y0=e.clientY,fx=f.x,fy=f.y,img=ph.querySelector('img:not(.sbk)'),k=100/(f.z/100);ph.setPointerCapture?.(e.pointerId);ph.classList.add('drag');
   const mv=ev=>{f.x=Math.min(100,Math.max(0,fx-(ev.clientX-x0)/r.width*k));f.y=Math.min(100,Math.max(0,fy-(ev.clientY-y0)/r.height*k));
     if(img){img.style.objectPosition=`${f.x}% ${f.y}%`;img.style.transformOrigin=`${f.x}% ${f.y}%`}};
   const up=()=>{ph.removeEventListener('pointermove',mv);ph.removeEventListener('pointerup',up);ph.removeEventListener('pointercancel',up);ph.classList.remove('drag')};
