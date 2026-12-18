@@ -149,6 +149,7 @@ h2{font-size:17px;margin:0 0 12px}
 .kind{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:5px;padding:1px 6px;margin-right:8px;vertical-align:1px}
 .kind.v{background:var(--brand-soft);color:var(--brand)}
 .kind.e{background:#DDF1EC;color:#1F7A6A}
+.qro{margin:0;padding-left:22px;display:grid;gap:10px}.qro li strong{display:block;font-weight:600}.qro li span{font-size:13px;color:var(--muted)}
 .kind.sg{background:#B3242D;color:#fff}
 .sgsw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
 .sgsw button{appearance:none;border:1.5px solid var(--line-strong);background:#fff;border-radius:10px;padding:9px 8px;font-weight:600;font-size:13.5px;cursor:pointer;color:var(--muted)}
@@ -1557,7 +1558,7 @@ function vCapEditor(){
   const e=V.capEd,isRound=!!e.roundOf,c=isRound&&S.caps.find(x=>x.id===e.roundOf);
   const head=isRound?`<button class="lnk" data-act="capEdCancel">‹ Volver</button><div class="box" style="margin-top:12px"><h2 style="margin-top:0">Ronda ${e.n} de “${esc(c.title)}”</h2>
       <p class="small muted" style="margin:0">Para ${e.para.length} ${e.para.length===1?'persona':'personas'} que reprobaron: ${esc(e.para.map(id=>who(id)?.name||id).join(', '))}. Al enviarla les llega un Teams y tienen que volver a ver el video antes de responder.</p></div>`
-    :`<button class="lnk" data-act="capEdCancel">‹ Todas las capacitaciones</button><div class="box" style="margin-top:12px"><h2 style="margin-top:0">${e.spId?'Editar capacitación':'Nueva capacitación'}</h2>
+    :`<button class="lnk" data-act="capEdCancel">‹ Todas las capacitaciones</button><div class="box" style="margin-top:12px"><h2 style="margin-top:0">${e.spId?'Editar capacitación':'Nueva capacitación'}</h2>${e.st&&e.st!=='Borrador'?`<p class="warn soft" style="margin:0 0 14px">Esta capacitación ya está <strong>${e.st==='Activa'?'activa':'cerrada'}</strong>. Los cambios se ven de inmediato. Si cambias la nota mínima, solo aplica a los exámenes que se hagan desde ahora; los que ya se calificaron no cambian.</p>`:''}
     <label class="f"><span>Nombre</span><input data-cf="title" maxlength="200" value="${esc(e.title)}" placeholder="Ej.: Servicio al cliente"></label>
     <label class="f"><span>Descripción corta (opcional)</span><textarea data-cf="desc" rows="2" maxlength="400">${esc(e.desc)}</textarea></label>
     <div class="f"><span>Video</span><div class="seg" role="radiogroup">${[['file','Subir archivo'],['link','Usar un link']].map(([v,l])=>`<button type="button" role="radio" aria-checked="${e.mode===v}" data-cmode="${v}">${l}</button>`).join('')}</div></div>
@@ -1566,6 +1567,10 @@ function vCapEditor(){
       :`<div class="two"><label class="f"><span>Link del video</span><input data-cf="link" value="${esc(e.link)}" placeholder="https://…"></label><label class="f"><span>Duración (minutos)</span><input data-cf="dur" type="number" min="1" max="240" value="${esc(e.dur)}"></label></div>
       <p class="note" style="margin:-4px 0 14px">Con link no se puede saber si lo vieron completo. El examen se habilita cuando pasa el tiempo de la duración.</p>`}
     <label class="f" style="max-width:220px"><span>Nota mínima para aprobar (%)</span><input data-cf="min" type="number" min="1" max="100" value="${esc(e.min)}"></label>${audHTML(e.excl)}</div>`;
+  const locked=!isRound&&e.answered;
+  if(locked)return head+`<h2 class="ph2" style="margin:24px 0 12px">Preguntas</h2><p class="note" style="margin:-6px 0 12px">Ya hay personas que hicieron el examen, por eso las preguntas no se pueden cambiar (las notas que ya se dieron dejarían de coincidir). Si hace falta preguntar otra cosa, usa <strong>Nueva ronda</strong>.</p>
+    <ol class="qro">${e.qs.map(q=>`<li><strong>${esc(q.t)}</strong><span>${(q.type==='tf'?['Verdadero','Falso']:q.opts).map((o,j)=>`${q.ok.includes(j)?'✓ ':''}${esc(o)}`).join(' · ')}</span></li>`).join('')}</ol>
+    <div style="display:flex;gap:8px;margin-top:24px"><button class="btn primary" data-act="capEdSave">Guardar cambios</button><button class="btn" data-act="capEdCancel">Cancelar</button></div>`;
   return head+`<h2 class="ph2" style="margin:24px 0 12px">Preguntas${isRound?` nuevas (ronda ${e.n})`:''}</h2><div class="qedit">${e.qs.map((q,i)=>`<div class="qe"><div class="qe-top"><span class="qn">${i+1}</span>
       <select data-qf="type" data-qi="${i}" aria-label="Tipo de pregunta">${QT.map(([v,l])=>`<option value="${v}" ${q.type===v?'selected':''}>${l}</option>`).join('')}</select>
       <button class="lnk red" data-act="qDel" data-qi="${i}">Quitar</button></div>
@@ -1575,7 +1580,7 @@ function vCapEditor(){
       ${q.type!=='tf'&&q.opts.length<8?`<button type="button" class="lnk" data-act="optAdd" data-qi="${i}">+ Agregar opción</button>`:''}</div>
       <p class="small muted" style="margin:8px 0 0">${q.type==='multi'?'Marca todas las respuestas correctas.':'Marca la respuesta correcta.'}</p></div>`).join('')}</div>
     <button class="btn" data-act="qAdd" style="margin-top:12px">+ Agregar pregunta</button>
-    <div style="display:flex;gap:8px;margin-top:24px">${isRound?'<button class="btn primary" data-act="capRoundSend">Enviar ronda</button>':'<button class="btn primary" data-act="capEdSave">Guardar borrador</button>'}<button class="btn" data-act="capEdCancel">Cancelar</button></div>`;
+    <div style="display:flex;gap:8px;margin-top:24px">${isRound?'<button class="btn primary" data-act="capRoundSend">Enviar ronda</button>':`<button class="btn primary" data-act="capEdSave">${e.st&&e.st!=='Borrador'?'Guardar cambios':'Guardar borrador'}</button>`}<button class="btn" data-act="capEdCancel">Cancelar</button></div>`;
 }
 function capValidate(e,isRound){
   if(!isRound){if(!(e.title||'').trim())return'Ponle un nombre a la capacitación.';
@@ -1598,12 +1603,12 @@ function capEdSave(){
   if(!G.listIds.capacitaciones||!G.listIds.claves){toast('Faltan las listas de capacitaciones. Recarga la página.');return}
   act(async()=>{await G.drivesReady;if(e.mode==='file'&&G.capFile&&!G.capDrive)throw new Error('No encuentro la biblioteca Capacitaciones videos.');let vid=e.videoId,vname=e.videoName;
     if(e.mode==='file'&&G.capFile){const f=G.capFile,it=await uploadFile(G.capDrive,`${Date.now()}-${f.name.replace(/[^\w.\- ]+/g,'_')}`,f);vid=it.id;vname=f.name}
-    const rounds=[{n:1,para:'all',fecha:null,qs:qPublic(e.qs)}];
+    const live=e.st&&e.st!=='Borrador',rounds=live?(e.answered?e.rounds:(e.rounds||[]).map(r=>r.n===1?{...r,qs:qPublic(e.qs)}:r)):[{n:1,para:'all',fecha:null,qs:qPublic(e.qs)}];
     const fields={...exclField('capacitaciones',e.excl),Title:e.title.trim(),Descripcion:(e.desc||'').trim(),VideoId:e.mode==='file'?vid:'',VideoNombre:e.mode==='file'?vname:'',VideoUrl:e.mode==='link'?e.link.trim():'',DuracionMin:e.mode==='link'?+e.dur:0,NotaMinima:+e.min,Rondas:JSON.stringify(rounds)};
     let id=e.spId;if(id)await setItem('capacitaciones',id,fields);else id=(await addItem('capacitaciones',{...fields,Estado:'Borrador'})).id;
-    const kf={Title:`C${id}-R1`,CapacitacionId:+id,Ronda:1,Clave:JSON.stringify(qKey(e.qs))},old=S.keys.find(k=>k.cap===String(id)&&k.round===1);
-    if(old)await setItem('claves',old.spId,kf);else await addItem('claves',kf);
-    G.capFile=null;V.capEd=null;V.capDet='C'+id},'Capacitación guardada como borrador.');
+    if(!e.answered){const kf={Title:`C${id}-R1`,CapacitacionId:+id,Ronda:1,Clave:JSON.stringify(qKey(e.qs))},old=S.keys.find(k=>k.cap===String(id)&&k.round===1);
+      if(old)await setItem('claves',old.spId,kf);else await addItem('claves',kf)}
+    G.capFile=null;V.capEd=null;V.capDet='C'+id},e.st&&e.st!=='Borrador'?'Cambios guardados.':'Capacitación guardada como borrador.');
 }
 function capRoundSend(){
   const e=V.capEd,err=capValidate(e,true);if(err){toast(err);return}const c=S.caps.find(x=>x.id===e.roundOf);
@@ -1619,7 +1624,7 @@ function vCapDetail(c){
   return `<button class="lnk" data-act="capBack">‹ Todas las capacitaciones</button>
   <div class="phead" style="margin-top:12px"><div><h2 class="ph2" style="margin:0">${esc(c.title)} ${capPill(c)}</h2>
     <p class="small muted" style="margin:4px 0 0">${c.desc?esc(c.desc)+' · ':''}${c.videoId?'Video subido':'Video por link'} · ${nq} preguntas · mínimo ${pct(c.min)}${c.start?` · activa desde el ${dtF(c.start)} (${days} ${days===1?'día':'días'})`:''}</p></div>
-    <div class="pacts"><button class="btn" data-act="audEdit" data-kind="capacitaciones" data-id="${c.id}">Destinatarios (${S.people.filter(x=>inAud(c,x.id)).length})</button><button class="btn" data-act="capTest" data-id="${c.id}">Probar como colaborador</button>${c.status==='Borrador'?`<button class="btn" data-act="capEdit" data-id="${c.id}">Editar</button><button class="btn primary" data-act="capStart" data-id="${c.id}">Empezar</button>`:c.status==='Activa'?`<button class="btn" data-act="capClose" data-id="${c.id}">Cerrar</button>`:''}${c.status!=='Borrador'?`<button class="btn" data-act="capExcel" data-id="${c.id}">Descargar Excel</button>`:''}<button class="btn" style="color:var(--danger)" data-act="capDel" data-id="${c.id}">Eliminar</button></div></div>
+    <div class="pacts"><button class="btn" data-act="audEdit" data-kind="capacitaciones" data-id="${c.id}">Destinatarios (${S.people.filter(x=>inAud(c,x.id)).length})</button><button class="btn" data-act="capTest" data-id="${c.id}">Probar como colaborador</button>${c.status==='Borrador'?`<button class="btn" data-act="capEdit" data-id="${c.id}">Editar</button><button class="btn primary" data-act="capStart" data-id="${c.id}">Empezar</button>`:c.status==='Activa'?`<button class="btn" data-act="capEdit" data-id="${c.id}">Editar</button><button class="btn" data-act="capClose" data-id="${c.id}">Cerrar</button>`:`<button class="btn" data-act="capEdit" data-id="${c.id}">Editar</button>`}${c.status!=='Borrador'?`<button class="btn" data-act="capExcel" data-id="${c.id}">Descargar Excel</button>`:''}<button class="btn" style="color:var(--danger)" data-act="capDel" data-id="${c.id}">Eliminar</button></div></div>
   ${c.status==='Borrador'?`<div class="pnote">Está en <strong>borrador</strong>: nadie más la ve. Usa <strong>Probar como colaborador</strong> para ver el video y hacer el examen; esa prueba no queda registrada. Cuando esté lista, toca <strong>Empezar</strong>.</div>`:`
   ${g.fail.length&&c.status==='Activa'?`<div class="pnote warn"><div><strong>${g.fail.length} ${g.fail.length===1?'persona reprobó':'personas reprobaron'}</strong> y ${g.fail.length===1?'espera':'esperan'} preguntas nuevas: ${esc(g.fail.map(o=>o.x.name).join(', '))}.</div><button class="btn primary" data-act="capRound" data-id="${c.id}">Crear ronda ${c.rounds.length+1}</button></div>`:''}
   <div class="psum"><div class="pbig"><strong>${p}%</strong><span>${g.pass.length} de ${st.length} aprobaron</span></div>
@@ -2372,7 +2377,7 @@ document.addEventListener('click',e=>{
       act(()=>addItem('reposiciones',{Title:x.reps.length>1?`${x.id}-${b.n}`:x.id,PermisoId:+x.spId,...(b.n>1?{Bloque:b.n}:{})}),rest?`Listo. Queda pendiente la otra hora de ${who(x.emp).name}.`:`Listo. ${who(x.emp).name} quedó al día con ese permiso.`);break}
     case'capNew':V.capEd={title:'',desc:'',mode:'file',link:'',dur:'',min:CAPMIN,qs:[newQ()],excl:new Set()};G.capFile=null;render();window.scrollTo({top:0});break;
     case'capEdit':{const c=S.caps.find(x=>x.id===id),key=S.keys.find(k=>k.cap===String(c.spId)&&k.round===1)?.key||[];
-      V.capEd={spId:c.spId,excl:new Set(c.excl),title:c.title,desc:c.desc,mode:c.link?'link':'file',link:c.link,dur:c.dur||'',min:c.min,videoId:c.videoId,videoName:c.videoName,
+      V.capEd={spId:c.spId,st:c.status,rounds:c.rounds,answered:(S.adv||[]).some(a=>a.cap===String(c.spId)&&a.type==='examen'),excl:new Set(c.excl),title:c.title,desc:c.desc,mode:c.link?'link':'file',link:c.link,dur:c.dur||'',min:c.min,videoId:c.videoId,videoName:c.videoName,
         qs:(c.rounds[0]?.qs||[]).map(q=>({id:q.id,type:q.type,t:q.t,opts:q.type==='tf'?[]:[...q.opts],ok:(key.find(k=>k.q===q.id)?.ok||'').split(',').filter(x=>x!=='').map(Number)}))};G.capFile=null;render();window.scrollTo({top:0});break}
     case'capRound':{const c=S.caps.find(x=>x.id===id),fail=S.people.filter(p=>capState(c,p.id).st==='fail').map(p=>p.id);
       V.capEd={roundOf:c.id,n:c.rounds.length+1,para:fail,qs:[newQ()]};render();window.scrollTo({top:0});break}
