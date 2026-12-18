@@ -1367,7 +1367,7 @@ function vPolDetail(p){
     <div class="pchips">${[['all','Todos',st.length],['done','Completaron',done.length],['prog','Leyendo',prog.length],['none','No han empezado',none.length]].map(([k,l,c])=>`<button type="button" data-polf="${k}" aria-pressed="${F===k}">${l}<b>${c}</b></button>`).join('')}</div></div>
   <div class="pbar lg" style="margin:0 0 18px"><i style="width:${pct}%"></i></div>
   <div class="tbl"><table class="ptab"><thead><tr><th>Persona</th><th>Departamento</th><th>Empresa</th><th>Estado</th></tr></thead><tbody>${list.map(({x,s})=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.dept||'—')}</td><td>${esc(x.company||'—')}</td>
-    <td>${s.done?`<span class="pill ok">${s.manual?'Marcada como leída':'Completó'} el ${dtF(s.at)}</span>${s.manual?` <button class="lnk red" data-act="polUnmark" data-id="${p.id}" data-emp="${esc(x.id)}">Quitar marca</button>`:''}`:`${s.read?`<span class="pill jefatura">Leyó ${s.read} de ${p.parts} partes</span>`:'<span class="pill cancel">No ha empezado</span>'} <button class="lnk" data-act="polMark" data-id="${p.id}" data-emp="${esc(x.id)}">Marcar como leída</button>`}</td></tr>`).join('')||'<tr><td colspan="4"><p class="empty">Nadie en este grupo.</p></td></tr>'}</tbody></table></div>`}`;
+    <td>${s.done?`<span class="pill ok">${s.manual?'Marcada como leída':'Completó'} el ${dtF(s.at)}</span>`:`${s.read?`<span class="pill jefatura">Leyó ${s.read} de ${p.parts} partes</span>`:'<span class="pill cancel">No ha empezado</span>'}`}</td></tr>`).join('')||'<tr><td colspan="4"><p class="empty">Nadie en este grupo.</p></td></tr>'}</tbody></table></div>`}`;
 }
 
 /* ---------- Lector de PDF por partes ---------- */
