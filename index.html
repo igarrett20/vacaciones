@@ -690,7 +690,7 @@ async function gx(method,path,body){
   return j;
 }
 /* Crea en SharePoint las columnas nuevas que falten. Solo lo intenta RH (necesita poder administrar las listas). */
-const NEW_COLS={muro:[{name:'Formato',text:{}}],solicitudes:[{name:'TipoEspecial',text:{}},{name:'Parentesco',text:{}}],permisos:[{name:'FechaReposicion2',dateTime:{format:'dateOnly'}},{name:'HoraReposicion2',text:{}}],reposiciones:[{name:'Bloque',number:{}}],
+const NEW_COLS={lecturas:[{name:'Persona',text:{}}],muro:[{name:'Formato',text:{}}],solicitudes:[{name:'TipoEspecial',text:{}},{name:'Parentesco',text:{}}],permisos:[{name:'FechaReposicion2',dateTime:{format:'dateOnly'}},{name:'HoraReposicion2',text:{}}],reposiciones:[{name:'Bloque',number:{}}],
   politicas:[{name:'Excluidos',text:{allowMultipleLines:true}}],capacitaciones:[{name:'Excluidos',text:{allowMultipleLines:true}}]};
 /* Listas que la página crea sola si no existen (las de políticas y capacitaciones se agregan en sus partes) */
 const NEW_LISTS={reposiciones:{name:'Reposiciones',columns:[{name:'PermisoId',number:{}},{name:'Bloque',number:{}}]},
@@ -702,7 +702,7 @@ const NEW_LISTS={reposiciones:{name:'Reposiciones',columns:[{name:'PermisoId',nu
   politicas:{name:'Politicas',columns:[{name:'Descripcion',text:{allowMultipleLines:true}},{name:'ArchivoId',text:{}},{name:'ArchivoNombre',text:{}},{name:'Paginas',number:{}},{name:'Partes',number:{}},{name:'SegundosPagina',number:{}},{name:'Estado',text:{}},{name:'FechaInicio',dateTime:{}},{name:'Excluidos',text:{allowMultipleLines:true}}]},
   muro:{name:'Muro',columns:[{name:'Formato',text:{}},{name:'Tipo',text:{}},{name:'Texto',text:{allowMultipleLines:true}},{name:'Enlace',text:{}},{name:'TextoEnlace',text:{}},{name:'ImagenId',text:{}},{name:'ImagenNombre',text:{}},{name:'Carrusel',boolean:{}},{name:'Importante',boolean:{}},{name:'Desde',dateTime:{}},{name:'Hasta',dateTime:{}},{name:'Orden',number:{}},{name:'Estado',text:{}}]},
   muroimg:{name:'Muro imagenes',library:true,drive:'muroDrive',columns:[]},
-  lecturas:{name:'LecturasPoliticas',columns:[{name:'PoliticaId',number:{}},{name:'Parte',number:{}},{name:'Segundos',number:{}}]}};
+  lecturas:{name:'LecturasPoliticas',columns:[{name:'PoliticaId',number:{}},{name:'Parte',number:{}},{name:'Segundos',number:{}},{name:'Persona',text:{}}]}};
 /* Fija una lista en el menú de la izquierda del sitio (Quick Launch). Usa el permiso de SharePoint AllSites.Manage. */
 async function addQuickLaunch(title,url){
   if(!url)return;const host=`https://${CONFIG.siteHost}`;
@@ -774,7 +774,7 @@ async function connect(){
   for(const [key,d] of Object.entries(NEW_LISTS)){const r=ls.find(l=>lc(l.displayName)===lc(d.name));if(r)G.listIds[key]=r.id}
   /* Columnas opcionales (Personal: Empresa, NumeroEmpleado, UnidadOperativa; Permisos: reposición en dos partes) — todo a la vez */
   const colsOf=async key=>{if(!G.listIds[key])return new Set();try{return new Set((await gx('GET',`/sites/${G.siteId}/lists/${G.listIds[key]}/columns?$select=name&$top=200`)).value.map(c=>c.name))}catch(e){return new Set()}};
-  const ck=['permisos','reposiciones','politicas','capacitaciones','solicitudes','muro'],cs=await Promise.all([colsOf('personal'),...ck.map(colsOf)]);
+  const ck=['permisos','reposiciones','politicas','capacitaciones','solicitudes','muro','lecturas'],cs=await Promise.all([colsOf('personal'),...ck.map(colsOf)]);
   G.pcols=cs[0];G.cols={};ck.forEach((k,i)=>G.cols[k]=cs[i+1]);G.permCols=G.cols.permisos;G.repCols=G.cols.reposiciones;
   /* Bibliotecas de políticas y capacitaciones: se buscan por detrás, solo se usan al abrir un PDF o un video */
   G.drivesReady=Promise.all(Object.entries(NEW_LISTS).filter(([k,d])=>d.library&&G.listIds[k]).map(async([k,d])=>{try{G[d.drive]=(await gx('GET',`/sites/${G.siteId}/lists/${G.listIds[k]}/drive?$select=id`)).id}catch(e){console.warn('Biblioteca',d.name,e)}}));
@@ -1302,11 +1302,12 @@ function vAudEdit(){const a=V.audEd,it=(a.kind==='politicas'?S.pols:S.caps).find
 function polsLoad(pl,lp){
   S.pols=pl.map(i=>{const f=i.fields,pg=+f.Paginas||1;return{id:'L'+i.id,spId:i.id,title:f.Title||'(sin nombre)',desc:f.Descripcion||'',fileId:f.ArchivoId||'',fileName:f.ArchivoNombre||'',
     pages:pg,parts:Math.max(1,Math.min(+f.Partes||POL.parts,pg)),secs:+f.SegundosPagina||POL.sec,status:f.Estado||'Borrador',start:f.FechaInicio||'',excl:exclOf(f),created:Date.parse(i.createdDateTime)||0}}).sort((a,b)=>b.created-a.created);
-  S.reads=lp.map(i=>({spId:i.id,pol:String(i.fields.PoliticaId??''),part:+i.fields.Parte||0,by:lc(i.createdBy?.user?.email),byName:i.createdBy?.user?.displayName||'',at:i.createdDateTime||''}));
+  /* Persona: cuando RH marca a mano que alguien ya la leyó, la lectura es de esa persona (no de quien la marcó) */
+  S.reads=lp.map(i=>({spId:i.id,pol:String(i.fields.PoliticaId??''),part:+i.fields.Parte||0,manual:!!i.fields.Persona,by:i.fields.Persona?lc(i.fields.Persona):lc(i.createdBy?.user?.email),byName:i.createdBy?.user?.displayName||'',at:i.createdDateTime||''}));
 }
 /* Lecturas válidas de una persona: solo cuentan las que creó su propia cuenta */
 const polReads=(p,pid)=>{const x=who(pid);return (S.reads||[]).filter(r=>r.pol===String(p.spId)&&(r.by===pid||(!r.by&&x&&r.byName===x.name)))};
-function polState(p,pid){const rs=polReads(p,pid),fin=rs.find(r=>r.part===0),parts=new Set(rs.filter(r=>r.part>0&&r.part<=p.parts).map(r=>r.part));return{done:!!fin,at:fin?.at||'',read:parts.size,parts}}
+function polState(p,pid){const rs=polReads(p,pid),fin=rs.find(r=>r.part===0),parts=new Set(rs.filter(r=>r.part>0&&r.part<=p.parts).map(r=>r.part));return{done:!!fin,at:fin?.at||'',manual:!!fin?.manual,read:parts.size,parts}}
 const polRanges=p=>{const n=p.parts,T=p.pages||1,out=[];let a=1;for(let i=0;i<n;i++){const len=Math.floor(T/n)+(i<T%n?1:0);out.push([a,a+len-1]);a+=len}return out};
 /* Fechas con hora (cuándo se completó algo): se muestran en la hora de Costa Rica, no en la de UTC */
 const dtF=v=>v?fD(/^\d{4}-\d{2}-\d{2}$/.test(v)?v:K(new Date(v))):'';
@@ -1366,7 +1367,7 @@ function vPolDetail(p){
     <div class="pchips">${[['all','Todos',st.length],['done','Completaron',done.length],['prog','Leyendo',prog.length],['none','No han empezado',none.length]].map(([k,l,c])=>`<button type="button" data-polf="${k}" aria-pressed="${F===k}">${l}<b>${c}</b></button>`).join('')}</div></div>
   <div class="pbar lg" style="margin:0 0 18px"><i style="width:${pct}%"></i></div>
   <div class="tbl"><table class="ptab"><thead><tr><th>Persona</th><th>Departamento</th><th>Empresa</th><th>Estado</th></tr></thead><tbody>${list.map(({x,s})=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.dept||'—')}</td><td>${esc(x.company||'—')}</td>
-    <td>${s.done?`<span class="pill ok">Completó el ${dtF(s.at)}</span>`:s.read?`<span class="pill jefatura">Leyó ${s.read} de ${p.parts} partes</span>`:'<span class="pill cancel">No ha empezado</span>'}</td></tr>`).join('')||'<tr><td colspan="4"><p class="empty">Nadie en este grupo.</p></td></tr>'}</tbody></table></div>`}`;
+    <td>${s.done?`<span class="pill ok">${s.manual?'Marcada como leída':'Completó'} el ${dtF(s.at)}</span>${s.manual?` <button class="lnk red" data-act="polUnmark" data-id="${p.id}" data-emp="${esc(x.id)}">Quitar marca</button>`:''}`:`${s.read?`<span class="pill jefatura">Leyó ${s.read} de ${p.parts} partes</span>`:'<span class="pill cancel">No ha empezado</span>'} <button class="lnk" data-act="polMark" data-id="${p.id}" data-emp="${esc(x.id)}">Marcar como leída</button>`}</td></tr>`).join('')||'<tr><td colspan="4"><p class="empty">Nadie en este grupo.</p></td></tr>'}</tbody></table></div>`}`;
 }
 
 /* ---------- Lector de PDF por partes ---------- */
@@ -2424,6 +2425,12 @@ document.addEventListener('click',e=>{
     case'polBack':V.polDet=null;render();break;
     case'polRead':V.read={id,test:false};render();window.scrollTo({top:0});break;
     case'polView':V.read={id,review:true};render();window.scrollTo({top:0});break;
+    case'polMark':{const p=S.pols.find(x=>x.id===id),x=who(emp);if(!p||!x)return;
+      if(!G.cols?.lecturas?.has('Persona')){toast('Falta una columna en LecturasPoliticas. Recarga la página como RH y vuelve a intentarlo.');return}
+      if(!armed(a,'¿Marcar? Toca otra vez'))return;
+      act(()=>addItem('lecturas',{Title:`${p.spId}-final-marcada-por-RH`,PoliticaId:+p.spId,Parte:0,Segundos:0,Persona:x.email}),`Listo: ${x.name} aparece como que ya leyó “${p.title}”.`);break}
+    case'polUnmark':{const p=S.pols.find(x=>x.id===id),r=(S.reads||[]).find(r=>r.manual&&r.part===0&&r.pol===String(p?.spId)&&r.by===emp);if(!r)return;
+      if(!armed(a,'¿Quitar la marca? Toca otra vez'))return;act(()=>delItem('lecturas',r.spId),'Marca quitada.');break}
     case'carPrev':carGo((V.ci||0)-1);carMount();break;
     case'carNext':carGo((V.ci||0)+1);carMount();break;
     case'carDot':carGo(+a.dataset.i);carMount();break;
