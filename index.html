@@ -690,7 +690,7 @@ async function gx(method,path,body){
   return j;
 }
 /* Crea en SharePoint las columnas nuevas que falten. Solo lo intenta RH (necesita poder administrar las listas). */
-const NEW_COLS={lecturas:[{name:'Persona',text:{}}],muro:[{name:'Formato',text:{}}],solicitudes:[{name:'TipoEspecial',text:{}},{name:'Parentesco',text:{}}],permisos:[{name:'FechaReposicion2',dateTime:{format:'dateOnly'}},{name:'HoraReposicion2',text:{}}],reposiciones:[{name:'Bloque',number:{}}],
+const NEW_COLS={lecturas:[{name:'Persona',text:{}}],muro:[{name:'Formato',text:{}}],solicitudes:[{name:'TipoEspecial',text:{}},{name:'Parentesco',text:{}},{name:'EmpleadoNombre',text:{}},{name:'EmpleadoNumero',text:{}},{name:'UnidadOperativa',text:{}},{name:'EmpresaEmpleado',text:{}}],permisos:[{name:'FechaReposicion2',dateTime:{format:'dateOnly'}},{name:'HoraReposicion2',text:{}}],reposiciones:[{name:'Bloque',number:{}}],
   politicas:[{name:'Excluidos',text:{allowMultipleLines:true}}],capacitaciones:[{name:'Excluidos',text:{allowMultipleLines:true}}]};
 /* Listas que la página crea sola si no existen (las de políticas y capacitaciones se agregan en sus partes) */
 const NEW_LISTS={reposiciones:{name:'Reposiciones',columns:[{name:'PermisoId',number:{}},{name:'Bloque',number:{}}]},
@@ -792,9 +792,9 @@ async function loadAll(){
   const allS=so.map(i=>{const f=i.fields;let days=[];try{days=JSON.parse(f.Dias||'[]')}catch(e){}
     if(!days.length&&f.Desde){let k=rd(f.Desde);const h=rd(f.Hasta)||k;while(k<=h){if(!isWk(k))days.push({k,p:'full'});k=addD(k,1)}}
     if(f.TipoEspecial==='Ajuste')return{id:'A'+i.id,spId:i.id,emp:lc(f.EmpleadoCorreo),n:+f.TotalDias||0,note:f.Nota||'',appr:lc(f.JefaturaCorreo),status:EST_IN[f.Estado]||'jefatura',reason:f.Comentario||'',by:i.createdBy?.user?.displayName||'',created:Date.parse(i.createdDateTime)||0,days:[]};
-    if(f.TipoEspecial)return{id:'E'+i.id,spId:i.id,emp:lc(f.EmpleadoCorreo),days,tipo:f.TipoEspecial,par:f.Parentesco||'',note:f.Nota||'',status:EST_IN[f.Estado]||'jefatura',reason:f.Comentario||'',created:Date.parse(i.createdDateTime)||0};
-    return{id:'V'+i.id,spId:i.id,emp:lc(f.EmpleadoCorreo),days,unpaid:+f.DiasSinGoce||0,note:f.Nota||'',status:EST_IN[f.Estado]||'jefatura',reason:f.Comentario||'',created:Date.parse(i.createdDateTime)||0}});
-  const perms=pm.map(i=>{const f=i.fields;return{id:'P'+i.id,spId:i.id,emp:lc(f.EmpleadoCorreo),k:rd(f.Fecha),start:fromHHMM(f.HoraSalida),hours:+f.Horas||1,motive:f.Motivo||'',
+    if(f.TipoEspecial)return{id:'E'+i.id,spId:i.id,emp:lc(f.EmpleadoCorreo),snap:snapOf(f),days,tipo:f.TipoEspecial,par:f.Parentesco||'',note:f.Nota||'',status:EST_IN[f.Estado]||'jefatura',reason:f.Comentario||'',created:Date.parse(i.createdDateTime)||0};
+    return{id:'V'+i.id,spId:i.id,emp:lc(f.EmpleadoCorreo),snap:snapOf(f),days,unpaid:+f.DiasSinGoce||0,note:f.Nota||'',status:EST_IN[f.Estado]||'jefatura',reason:f.Comentario||'',created:Date.parse(i.createdDateTime)||0}});
+  const perms=pm.map(i=>{const f=i.fields;return{id:'P'+i.id,spId:i.id,emp:lc(f.EmpleadoCorreo),snap:snapOf(f),k:rd(f.Fecha),start:fromHHMM(f.HoraSalida),hours:+f.Horas||1,motive:f.Motivo||'',
     repK:rd(f.FechaReposicion),repStart:fromHHMM(f.HoraReposicion),rep2K:f.FechaReposicion2?rd(f.FechaReposicion2):null,rep2Start:f.HoraReposicion2?fromHHMM(f.HoraReposicion2):null,status:EST_IN[f.Estado]||'jefatura',repaid:f.Repuesto===true,boss:lc(f.JefaturaCorreo)||null,reason:f.Comentario||'',created:Date.parse(i.createdDateTime)||0}});
   const hol={},holIds={};fe.forEach(i=>{const k=rd(i.fields.Fecha);if(k){hol[k]=i.fields.Title||'Feriado';holIds[k]=i.id}});
   const keep=S?{pols:S.pols,reads:S.reads,caps:S.caps,keys:S.keys,adv:S.adv}:{};
@@ -876,6 +876,10 @@ async function calSync(){
 
 /* ---------- Model ---------- */
 const who=id=>(S.all||[]).find(p=>p.id===id);
+/* Datos del empleado guardados en la solicitud (o el nombre del título), para que el historial salga completo aunque la persona ya no esté en Personal o le cambiaran el correo */
+const snapOf=f=>({name:f.EmpleadoNombre||String(f.Title||'').split(':')[0].trim(),empNo:f.EmpleadoNumero||'',unit:f.UnidadOperativa||'',company:f.EmpresaEmpleado||''});
+const snapFields=u=>G.cols?.solicitudes?.has('EmpleadoNumero')?{EmpleadoNombre:u.name||'',EmpleadoNumero:String(u.empNo||''),UnidadOperativa:String(u.unit||''),EmpresaEmpleado:u.company||''}:{};
+function personOf(x){const p=who(x.emp);if(p)return p;const sn=x.snap||{},n=nrm(sn.name);const q=n&&(S.all||[]).find(o=>nrm(o.name)===n);if(q)return q;return{name:sn.name||x.emp,empNo:sn.empNo,unit:sn.unit,company:sn.company}}
 const me=()=>S.people.find(p=>p.id===V.user);
 const dv=p=>p==='full'?1:.5;
 const total=d=>d.reduce((s,x)=>s+dv(x.p),0);
@@ -1956,7 +1960,7 @@ function sendEsp(){
     await addItem('solicitudes',{Title:`${u.name}: permiso especial (${nm}) ${summ(days)} (${dias(n)})`.slice(0,250),Detalle:det,
       TarjetaJefatura:card(u,`un permiso especial por ${nm}`,facts,teamClash(u,days.map(d=>d.k)),false),TarjetaRH:card(u,`un permiso especial por ${nm}`,facts,[],true),
       JefaturaCorreo:u.boss||'',RequiereRH:u.role!=='rh',EmpleadoCorreo:u.email,Desde:wd(days[0].k),Hasta:wd(days.at(-1).k),TotalDias:n,Dias:JSON.stringify(days),
-      Nota:note,Estado:u.boss?'Jefatura':'RH',DiasSinGoce:0,TipoEspecial:e.tipo,Parentesco:e.par||''});
+      Nota:note,Estado:u.boss?'Jefatura':'RH',DiasSinGoce:0,TipoEspecial:e.tipo,Parentesco:e.par||'',...snapFields(u)});
     V.es={tipo:'',par:'',note:''};V.pf.esK=null},`Permiso especial enviado a ${to}.`);
 }
 function espRow(x){const u=me(),du=DUELO.find(d=>d.g===x.par);
@@ -2085,7 +2089,7 @@ function vRes(){
     ks.forEach(k=>{if(isBday(p.id,k))out.push({p,label:`${fD(k)}, cumpleaños`,t:null,pend:false})})});
   out.sort((a,b)=>(a.p.dept||'').localeCompare(b.p.dept||'')||a.p.name.localeCompare(b.p.name));
   const atStart=false;
-  return `<div class="cal-head"><h2>${cap(mF.format(m).replace(' de ',' '))}</h2><div class="cal-tools"><div class="xrange"><label>Del <input type="date" id="xFrom" value="${V.xf.a}"></label><label>al <input type="date" id="xTo" value="${V.xf.b}"></label><button class="btn sm" data-act="excel">Descargar Excel</button></div><div class="arrows">
+  return `<div class="cal-head"><h2>${cap(mF.format(m).replace(' de ',' '))}</h2><div class="cal-tools"><div class="xrange"><label>Del <input type="date" id="xFrom" value="${V.xf.a}"></label><label>al <input type="date" id="xTo" value="${V.xf.b}"></label><button class="btn sm" data-act="excel">Descargar Excel</button><button class="btn sm primary" data-act="tecapro" title="Vacaciones aprobadas, según la fecha en que se hizo la solicitud">Descargar TECAPRO</button></div><div class="arrows">
     <button class="arrow" data-act="rprev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
     <button class="arrow" data-act="rnext" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button></div></div></div>
   <div class="tbl"><table class="tl"><thead><tr><th class="nm">Persona</th>${ks.map(k=>`<th class="${isWk(k)?'wk':''} ${S.hol[k]?'hl':''}">${L[P(k).getDay()]}<br>${+k.slice(8)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
@@ -2180,7 +2184,7 @@ function sendVac(){
     const what=sg?'días SIN GOCE DE SALARIO':'vacaciones',cj=card(u,what,facts,cl,false),cr=card(u,what,facts,[],true);
     await addItem('solicitudes',{Title:`${u.name}: ${sg?'SIN GOCE DE SALARIO':'vacaciones'} ${summ(days)} (${dias(total(days))})${adv?' (con días adelantados)':''}`.slice(0,250),Detalle:det,
       TarjetaJefatura:sg?sgCard(cj):cj,TarjetaRH:sg?sgCard(cr):cr,JefaturaCorreo:u.boss||'',RequiereRH:u.role!=='rh',EmpleadoCorreo:u.email,Desde:wd(days[0].k),Hasta:wd(days.at(-1).k),
-    TotalDias:total(days),Dias:JSON.stringify(days),Nota:V.vnote.trim(),Estado:u.boss?'Jefatura':'RH',DiasSinGoce:unpaid});
+    TotalDias:total(days),Dias:JSON.stringify(days),Nota:V.vnote.trim(),Estado:u.boss?'Jefatura':'RH',DiasSinGoce:unpaid,...snapFields(u)});
     V.sel.clear();V.vnote='';V.vsg=false},`${sg?'Solicitud sin goce de salario':'Solicitud'} enviada a ${to}.`);
 }
 function sendPerm(){
@@ -2236,19 +2240,38 @@ function payrollSheets(a,b){
   const inP=k=>k>=a&&k<=b;
   const base=(p,first,n,val,desc)=>({_emp:empKey(p),'Empleado':empNoX(p),'Nombre':p?.name||'','Unidad Operativa':unitX(p),'Rige desde':xd(first),'Dias':n,'Afecta planilla':xd(first),'Valor':val,'Campo total dias':'','Descripcion':desc});
   const vac=[],sin=[],con=[];
-  S.reqs.filter(r=>r.status==='ok').sort((x,y)=>x.created-y.created).forEach(r=>{const p=who(r.emp);
+  S.reqs.filter(r=>r.status==='ok').sort((x,y)=>x.created-y.created).forEach(r=>{const p=personOf(r);
     let paidLeft=total(r.days)-(r.unpaid||0);const paidD=[],unpD=[];
     [...r.days].sort((x,y)=>x.k.localeCompare(y.k)).forEach(d=>{const v=dv(d.p),pd=Math.max(0,Math.min(v,paidLeft));paidLeft-=pd;
       if(!inP(d.k))return;if(pd>0)paidD.push({k:d.k,p:pd<1&&d.p==='full'?'am':d.p,v:pd});if(v-pd>0)unpD.push({k:d.k,p:v-pd<1&&d.p==='full'?'pm':d.p,v:v-pd})});
     const sum=l=>l.reduce((s,d)=>s+d.v,0);
     runsOf(paidD,r.emp).forEach(g=>{const n=sum(g);vac.push(base(p,g[0].k,n,'HR_VACACION',`Disfrute de ${dias(n)} de vacaciones: ${descDays(g)}`))});
     runsOf(unpD,r.emp).forEach(g=>{const n=sum(g);sin.push(base(p,g[0].k,n,'HR_PER_SIN',`Permiso sin goce de salario ${dias(n)}: ${descDays(g)}`))})});
-  S.perms.filter(x=>x.status==='ok'&&inP(x.k)).sort((x,y)=>x.created-y.created).forEach(x=>{const p=who(x.emp);
+  S.perms.filter(x=>x.status==='ok'&&inP(x.k)).sort((x,y)=>x.created-y.created).forEach(x=>{const p=personOf(x);
     con.push(base(p,x.k,Math.round(x.hours/8*1000)/1000,'HR_PER_CON',`Permiso con goce de salario ${descDays([{k:x.k,p:'full'}])}, ${fT(x.start)} a ${fT(x.start+x.hours)} (${hrs(x.hours)})`))});
   /* Permisos especiales aprobados: van como permiso con goce de salario, en días */
-  (S.esp||[]).filter(x=>x.status==='ok').sort((x,y)=>x.created-y.created).forEach(x=>{const p=who(x.emp),ds=x.days.filter(d=>inP(d.k));
+  (S.esp||[]).filter(x=>x.status==='ok').sort((x,y)=>x.created-y.created).forEach(x=>{const p=personOf(x),ds=x.days.filter(d=>inP(d.k));
     runsOf(ds,x.emp).forEach(g=>con.push(base(p,g[0].k,g.length,'HR_PER_CON',`Permiso especial con goce de salario (${espName(x)}) ${dias(g.length)}: ${descDays(g)}`)))});
   return{vac,con,sin};
+}
+/* TECAPRO: solo la hoja de Vacaciones, sin nombres, con las solicitudes HECHAS en el periodo (fecha de solicitud, no de las vacaciones). Solo vacaciones aprobadas y con goce. */
+async function downloadTecapro(a,b){
+  try{toast('Preparando Excel TECAPRO…');await loadXLSX()}catch(e){toast(e.message);return}
+  const inR=ms=>{if(!ms)return false;const k=K(new Date(ms));return k>=a&&k<=b},rows=[];
+  S.reqs.filter(r=>r.status==='ok'&&inR(r.created)).sort((x,y)=>x.created-y.created).forEach(r=>{const p=personOf(r);
+    let paidLeft=total(r.days)-(r.unpaid||0);const paidD=[];
+    [...r.days].sort((x,y)=>x.k.localeCompare(y.k)).forEach(d=>{const v=dv(d.p),pd=Math.max(0,Math.min(v,paidLeft));paidLeft-=pd;if(pd>0)paidD.push({k:d.k,p:pd<1&&d.p==='full'?'am':d.p,v:pd})});
+    runsOf(paidD,r.emp).forEach(g=>{const n=g.reduce((s,d)=>s+d.v,0);
+      rows.push({_emp:empKey(p),'Empleado':empNoX(p),'Unidad Operativa':unitX(p),'Rige desde':xd(g[0].k),'Dias':n,'Afecta planilla':xd(g[0].k),'Valor':'HR_VACACION','Campo total dias':'','Descripcion':`Disfrute de ${dias(n)} de vacaciones: ${descDays(g)}`})})});
+  const COLS=['Empleado','Unidad Operativa','Rige desde','Dias','Afecta planilla','Valor','Campo total dias','Descripcion'];
+  const clean=rows.map(({_emp,...r})=>r),wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(clean.length?clean:[Object.fromEntries(COLS.map(c=>[c,'']))],{header:COLS,dateNF:'dd/mm/yyyy'});
+  ws['!cols']=COLS.map(c=>({wch:Math.max(12,c.length+2,...clean.slice(0,300).map(r=>String(r[c]??'').length+1))}));
+  COLS.forEach((c,ci)=>{const ad=XLSX.utils.encode_cell({r:0,c:ci});if(ws[ad])ws[ad].s={font:{bold:true}}});
+  rows.forEach((r,ri)=>{const col=EMP_COLOR[r._emp];if(!col)return;COLS.forEach((c,ci)=>{const ad=XLSX.utils.encode_cell({r:ri+1,c:ci});if(!ws[ad])ws[ad]={t:'s',v:''};ws[ad].s={fill:{patternType:'solid',fgColor:{rgb:col.rgb}}}})});
+  XLSX.utils.book_append_sheet(wb,ws,'Vacaciones');
+  XLSX.writeFile(wb,`TECAPRO vacaciones solicitadas ${a} a ${b}.xlsx`);const miss=rows.filter(r=>r['Empleado']===''||r['Empleado']==null).length;
+  toast(!rows.length?'No hay vacaciones aprobadas solicitadas en esas fechas. Se descargó vacío.':`Excel TECAPRO descargado (${rows.length} ${rows.length===1?'línea':'líneas'}).${miss?` Ojo: ${miss} sin número de empleado; revisa que esas personas tengan su número en Personal.`:''}`);
 }
 async function downloadExcel(a,b){a=a||V.xf.a;b=b||V.xf.b;
   try{toast('Preparando Excel…');await loadXLSX()}catch(e){toast(e.message);return}
@@ -2355,6 +2378,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');if(!a)return;
   const act_=a.dataset.act,id=a.dataset.id,emp=a.dataset.emp,val=s=>document.getElementById(s)?.value;
   switch(act_){
+    case'tecapro':{const a1=val('xFrom'),b1=val('xTo');if(!a1||!b1){toast('Elige el periodo: fecha inicial y final de las solicitudes.');return}if(b1<a1){toast('La fecha final debe ser después de la inicial.');return}V.xf={a:a1,b:b1};downloadTecapro(a1,b1);break}
     case'excel':{const a1=val('xFrom'),b1=val('xTo');if(!a1||!b1){toast('Elige el periodo: fecha inicial y final.');return}if(b1<a1){toast('La fecha final debe ser después de la inicial.');return}V.xf={a:a1,b:b1};downloadExcel(a1,b1);break}
     case'mfMore':V.mf.n+=10;render();break;
     case'rprev':V.rm=new Date(V.rm.getFullYear(),V.rm.getMonth()-1,1);render();break;
@@ -2496,7 +2520,7 @@ document.addEventListener('click',e=>{
       cardJ.body.push({type:'TextBlock',text:'Confirma si esta persona tomó o tomará este día de vacaciones.',wrap:true,isSubtle:true});
       act(()=>addItem('solicitudes',{Title:`${p.name}: registro de RH ${fD(k)} (${dias(dv(part))})`,JefaturaCorreo:apr.email,RequiereRH:false,EmpleadoCorreo:p.email,Desde:wd(k),Hasta:wd(k),TotalDias:dv(part),
         Dias:JSON.stringify([sp1.adv?{k,p:part,adv:sp1.adv}:{k,p:part}]),Estado:conf?'Jefatura':'Aprobada',Nota:'Registrado por RH',DiasSinGoce:unpaid,
-        Detalle:`Registrado por RH (${me_.name})<br>Día: ${fD(k)} (${PARTE_TXT[part]||part})${unpaid?`<br>Incluye ${dias(unpaid)} sin goce de salario`:''}<br>Saldo restante: ${dias(b.avail-(dv(part)-unpaid))}`,TarjetaJefatura:conf?JSON.stringify(cardJ):''}),
+        Detalle:`Registrado por RH (${me_.name})<br>Día: ${fD(k)} (${PARTE_TXT[part]||part})${unpaid?`<br>Incluye ${dias(unpaid)} sin goce de salario`:''}<br>Saldo restante: ${dias(b.avail-(dv(part)-unpaid))}`,TarjetaJefatura:conf?JSON.stringify(cardJ):'',...snapFields(p)}),
         `Registrado. Se envió a ${apr.name} para confirmar.`);break}
     case'ajSend':{const p=who(emp);if(!p||!ajOK(p)){toast('A esta persona no se le pueden hacer ajustes de vacaciones.');return}
       const apr=ajAprob();if(!apr){toast('No encuentro en Personal a quien aprueba los ajustes. Revisa la configuración.');return}
@@ -2507,7 +2531,7 @@ document.addEventListener('click',e=>{
       const facts=[['Persona',p.name],['Ajuste',`${sg>0?'Agregar':'Quitar'} ${dias(n)}`],['Saldo actual',dias(b.avail)],['Saldo con el ajuste',dias(nb)],['Motivo',m],['Pedido por',me_.name]];
       const cj=JSON.parse(card(p,'un ajuste',facts,[],false));cj.body[0].text='Ajuste de vacaciones por aprobar';cj.body[1].text=`RH quiere ${sg>0?'AGREGAR':'QUITAR'} ${dias(n)} de vacaciones a ${p.name}`;
       act(()=>addItem('solicitudes',{Title:`${p.name}: ajuste de vacaciones ${sg>0?'+':'-'}${num(n)} (RH)`.slice(0,250),TipoEspecial:'Ajuste',Parentesco:'',EmpleadoCorreo:p.email,JefaturaCorreo:apr.email,RequiereRH:false,Estado:'Jefatura',
-        TotalDias:sg*n,Dias:'[]',Desde:wd(TK),Hasta:wd(TK),DiasSinGoce:0,Nota:m,TarjetaJefatura:JSON.stringify(cj),
+        TotalDias:sg*n,Dias:'[]',Desde:wd(TK),Hasta:wd(TK),DiasSinGoce:0,Nota:m,TarjetaJefatura:JSON.stringify(cj),...snapFields(p),
         Detalle:`Ajuste de vacaciones pedido por RH (${esc(me_.name)})<br>${sg>0?'Agregar':'Quitar'} ${dias(n)}<br>Saldo actual: ${dias(b.avail)}; con el ajuste: ${dias(nb)}<br>Motivo: ${esc(m)}`}),`Enviado a ${apr.name} para aprobar.`);break}
     case'delReq':{if(!armed(a,'¿Seguro? Toca otra vez'))return;act(()=>delItem('solicitudes',findX(id).spId),'Eliminado.');break}
     case'delPerm':{if(!armed(a,'¿Seguro? Toca otra vez'))return;act(()=>delItem('permisos',findX(id).spId),'Eliminado.');break}
