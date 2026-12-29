@@ -2269,6 +2269,16 @@ async function downloadTecapro(a,b){
   ws['!cols']=COLS.map(c=>({wch:Math.max(12,c.length+2,...clean.slice(0,300).map(r=>String(r[c]??'').length+1))}));
   COLS.forEach((c,ci)=>{const ad=XLSX.utils.encode_cell({r:0,c:ci});if(ws[ad])ws[ad].s={font:{bold:true}}});
   rows.forEach((r,ri)=>{const col=EMP_COLOR[r._emp];if(!col)return;COLS.forEach((c,ci)=>{const ad=XLSX.utils.encode_cell({r:ri+1,c:ci});if(!ws[ad])ws[ad]={t:'s',v:''};ws[ad].s={fill:{patternType:'solid',fgColor:{rgb:col.rgb}}}})});
+  /* Cajita de colores por empresa, igual que en el Excel normal */
+  const bd={style:'thin',color:{rgb:'C9D1D6'}},box={top:bd,bottom:bd,left:bd,right:bd};
+  const r0=Math.max(rows.length,1)+2,sinEmp=rows.some(r=>!EMP_COLOR[r._emp]);
+  const leg=[['Colores por empresa',''],...Object.values(EMP_COLOR).map(e=>[e.name,'']),...(sinEmp?[['Sin empresa asignada','(sin color)']]:[])];
+  XLSX.utils.sheet_add_aoa(ws,leg,{origin:{r:r0,c:0}});
+  leg.forEach((l,i)=>[0,1].forEach(ci=>{const ad=XLSX.utils.encode_cell({r:r0+i,c:ci});if(!ws[ad])ws[ad]={t:'s',v:''};
+    const em=Object.values(EMP_COLOR).find(e=>e.name===l[0]);
+    ws[ad].s={border:box,font:i===0?{bold:true}:{},...(i===0?{fill:{patternType:'solid',fgColor:{rgb:'F6F8F9'}}}:em?{fill:{patternType:'solid',fgColor:{rgb:em.rgb}}}:{})}}));
+  (ws['!merges']=ws['!merges']||[]).push({s:{r:r0,c:0},e:{r:r0,c:1}});
+  if(sinEmp&&ws['!cols'])ws['!cols'][0].wch=Math.max(ws['!cols'][0].wch,21);
   XLSX.utils.book_append_sheet(wb,ws,'Vacaciones');
   XLSX.writeFile(wb,`TECAPRO vacaciones solicitadas ${a} a ${b}.xlsx`);const miss=rows.filter(r=>r['Empleado']===''||r['Empleado']==null).length;
   toast(!rows.length?'No hay vacaciones aprobadas solicitadas en esas fechas. Se descargó vacío.':`Excel TECAPRO descargado (${rows.length} ${rows.length===1?'línea':'líneas'}).${miss?` Ojo: ${miss} sin número de empleado; revisa que esas personas tengan su número en Personal.`:''}`);
