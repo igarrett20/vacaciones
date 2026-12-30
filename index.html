@@ -150,6 +150,13 @@ h2{font-size:17px;margin:0 0 12px}
 .kind.v{background:var(--brand-soft);color:var(--brand)}
 .kind.e{background:#DDF1EC;color:#1F7A6A}
 .qro{margin:0;padding-left:22px;display:grid;gap:10px}.qro li strong{display:block;font-weight:600}.qro li span{font-size:13px;color:var(--muted)}
+.ansrow td{background:var(--sunk);padding:10px 14px}
+.ansbox+.ansbox{margin-top:14px}.anshead{font-weight:700;font-size:13.5px;margin-bottom:8px}
+.alist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.alist li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid #2F7D4F;border-radius:8px;padding:8px 10px}
+.alist li.bad{border-left-color:var(--danger)}
+.alist .mk{font-weight:800;width:16px;flex:none;color:#2F7D4F}.alist li.bad .mk{color:var(--danger)}
+.alist strong{display:block;font-size:13.5px;font-weight:600}.alist span{font-size:12.5px;color:var(--muted)}.alist b{color:var(--ink)}
 .kind.sg{background:#B3242D;color:#fff}
 .sgsw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
 .sgsw button{appearance:none;border:1.5px solid var(--line-strong);background:#fff;border-radius:10px;padding:9px 8px;font-weight:600;font-size:13.5px;cursor:pointer;color:var(--muted)}
@@ -1471,7 +1478,7 @@ function capsLoad(cl,ck,ca){
     return{id:'C'+i.id,spId:i.id,title:f.Title||'(sin nombre)',desc:f.Descripcion||'',videoId:f.VideoId||'',videoName:f.VideoNombre||'',link:f.VideoUrl||'',dur:+f.DuracionMin||0,
       min:f.NotaMinima==null?CAPMIN:+f.NotaMinima,status:f.Estado||'Borrador',start:f.FechaInicio||'',rounds:Array.isArray(r)?r:[],excl:exclOf(f),created:Date.parse(i.createdDateTime)||0}}).sort((a,b)=>b.created-a.created);
   S.keys=ck.map(i=>{let k=[];try{k=JSON.parse(i.fields.Clave||'[]')}catch(e){}return{spId:i.id,cap:String(i.fields.CapacitacionId??''),round:+i.fields.Ronda||1,key:k}});
-  S.adv=ca.map(i=>{const f=i.fields;return{spId:i.id,cap:String(f.CapacitacionId??''),round:+f.Ronda||1,type:f.Tipo||'',score:f.Nota==null?null:+f.Nota,pass:f.Aprobado===true,graded:f.Calificado===true,
+  S.adv=ca.map(i=>{const f=i.fields;return{spId:i.id,cap:String(f.CapacitacionId??''),round:+f.Ronda||1,type:f.Tipo||'',score:f.Nota==null?null:+f.Nota,pass:f.Aprobado===true,graded:f.Calificado===true,ans:(()=>{try{return JSON.parse(f.Respuestas||'{}')||{}}catch(e){return{}}})(),
     by:lc(i.createdBy?.user?.email),byName:i.createdBy?.user?.displayName||'',at:i.createdDateTime||''}});
 }
 const capMine=(c,pid)=>{const x=who(pid);return (S.adv||[]).filter(a=>a.cap===String(c.spId)&&(a.by===pid||(!a.by&&x&&a.byName===x.name)))};
@@ -1488,6 +1495,18 @@ function capState(c,pid){
 const capPendCount=()=>{const u=me();return u?(S.caps||[]).filter(c=>c.status==='Activa'&&['video','exam'].includes(capState(c,u.id).st)).length:0};
 const capPill=c=>c.status==='Activa'?'<span class="pill ok">Activa</span>':c.status==='Cerrada'?'<span class="pill cancel">Cerrada</span>':'<span class="pill jefatura">Borrador</span>';
 const pct=v=>`${Math.round(v)} %`;
+/* Respuestas de una persona: cada pregunta con lo que respondió y si estuvo bien (solo RH ve esto; la clave solo la puede leer RH) */
+function capAnsHTML(c,pid){
+  const exs=capMine(c,pid).filter(a=>a.type==='examen').sort((a,b)=>a.round-b.round||String(a.at).localeCompare(String(b.at)));
+  if(!exs.length)return '<p class="empty">Todavía no ha hecho el examen.</p>';
+  return exs.map(ex=>{const r=c.rounds.find(r=>r.n===ex.round),qs=r?.qs||[],key=S.keys.find(k=>k.cap===String(c.spId)&&k.round===ex.round)?.key||[];
+    if(!key.length)return `<p class="empty">Ronda ${ex.round}: no se pudo leer la clave de respuestas.</p>`;
+    let nOk=0;
+    const li=qs.map((q,i)=>{const opts=q.type==='tf'?['Verdadero','Falso']:(q.opts||[]),given=String(ex.ans?.[q.id]??''),ok=String(key.find(k=>k.q===q.id)?.ok??''),good=given!==''&&given===ok;if(good)nOk++;
+      const txt=v=>v.split(',').filter(x=>x!=='').map(j=>opts[+j]??'?').join(', ')||'Sin responder';
+      return `<li class="${good?'ok':'bad'}"><span class="mk">${good?'✓':'✗'}</span><div><strong>${i+1}. ${esc(q.t)}</strong><span>Respondió: ${esc(txt(given))}${good?'':` · Correcta: <b>${esc(txt(ok))}</b>`}</span></div></li>`}).join('');
+    return `<div class="ansbox"><div class="anshead">Ronda ${ex.round} · ${ex.graded?pct(ex.score):'calificando…'} · ${nOk} de ${qs.length} bien${ex.at?' · '+dtF(ex.at):''}</div><ol class="alist">${li}</ol></div>`}).join('');
+}
 function capStLabel(s){return s.st==='pass'?`<span class="pill ok">Aprobó · ${pct(s.score)}</span>`:s.st==='fail'?`<span class="pill no">Reprobó · ${pct(s.score)}</span>`:s.st==='grading'?'<span class="pill jefatura">Calificando</span>'
   :s.st==='exam'?'<span class="pill jefatura">Vio el video, falta el examen</span>':s.round>1?`<span class="pill rh">Ronda ${s.round}: pendiente</span>`:'<span class="pill cancel">No ha empezado</span>'}
 /* claves: [{q:'id',ok:'0,2'}]  respuestas: {id:'0,2'} */
@@ -1635,7 +1654,7 @@ function vCapDetail(c){
   <div class="psum"><div class="pbig"><strong>${p}%</strong><span>${g.pass.length} de ${st.length} aprobaron</span></div>
     <div class="pchips">${[['all','Todos',st.length],['pass','Aprobaron',g.pass.length],['fail','Reprobaron',g.fail.length],['prog','En proceso',g.prog.length],['none','No han empezado',g.none.length]].map(([k,l,n])=>`<button type="button" data-capf="${k}" aria-pressed="${F===k}">${l}<b>${n}</b></button>`).join('')}</div></div>
   <div class="pbar lg" style="margin:0 0 18px"><i style="width:${p}%"></i></div>
-  <div class="tbl"><table class="ptab"><thead><tr><th>Persona</th><th>Departamento</th><th>Ronda</th><th>Estado</th><th>Fecha</th></tr></thead><tbody>${list.map(({x,s})=>`<tr><td><strong>${esc(x.name)}</strong><small>${esc(x.company||'')}</small></td><td>${esc(x.dept||'—')}</td><td>${s.round||1}</td><td>${capStLabel(s)}</td><td>${s.at?dtF(s.at):'—'}</td></tr>`).join('')||'<tr><td colspan="5"><p class="empty">Nadie en este grupo.</p></td></tr>'}</tbody></table></div>
+  <div class="tbl"><table class="ptab"><thead><tr><th>Persona</th><th>Departamento</th><th>Ronda</th><th>Estado</th><th>Fecha</th></tr></thead><tbody>${list.map(({x,s})=>`<tr><td><strong>${esc(x.name)}</strong><small>${esc(x.company||'')}</small></td><td>${esc(x.dept||'—')}</td><td>${s.round||1}</td><td>${capStLabel(s)}${capMine(c,x.id).some(a=>a.type==='examen')?` <button class="lnk" data-act="capAns" data-id="${c.id}" data-emp="${esc(x.id)}">${V.capAns===c.id+'|'+x.id?'Ocultar respuestas':'Ver respuestas'}</button>`:''}</td><td>${s.at?dtF(s.at):'—'}</td></tr>${V.capAns===c.id+'|'+x.id?`<tr class="ansrow"><td colspan="5">${capAnsHTML(c,x.id)}</td></tr>`:''}`).join('')||'<tr><td colspan="5"><p class="empty">Nadie en este grupo.</p></td></tr>'}</tbody></table></div>
   ${c.rounds.length>1?`<p class="small muted" style="margin-top:14px">Rondas: ${c.rounds.map(r=>`ronda ${r.n}${r.fecha?` (${dtF(r.fecha)}${Array.isArray(r.para)?`, ${r.para.length} personas`:''})`:''}`).join(' · ')}</p>`:''}`}`;
 }
 async function capExcel(c){
@@ -2423,6 +2442,7 @@ document.addEventListener('click',e=>{
     case'qDel':V.capEd.qs.splice(+a.dataset.qi,1);render();break;
     case'optAdd':V.capEd.qs[+a.dataset.qi].opts.push('');render();break;
     case'optDel':{const q=V.capEd.qs[+a.dataset.qi],j=+a.dataset.oj;q.opts.splice(j,1);q.ok=q.ok.filter(x=>x!==j).map(x=>x>j?x-1:x);render();break}
+    case'capAns':{const k=id+'|'+emp;V.capAns=V.capAns===k?null:k;render();break}
     case'capOpen':V.capDet=id;V.capF='all';render();window.scrollTo({top:0});break;
     case'capBack':V.capDet=null;render();break;
     case'capTest':V.cap={id,test:true,step:'video',round:1,ans:{}};render();window.scrollTo({top:0});break;
